@@ -1,0 +1,14 @@
+{
+  "name": "secure-ade-adapter-acp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Secure ADE's generic ACP adapter: runs one task, or the doctor's probe, on the user's own ACP v1 agent (OpenCode and the agents of the ACP registry) and speaks host protocol v2 with the core over stdin/stdout (docs/host-protocol-v2.md; docs/runtime-spec.md §5.3). The agent is data from its registry entry (init.runtime.mapping); the app's tools reach it through the MCP relay (../mcp-relay/main.ts). Node runs the TypeScript as it is; the typecheck borrows the TypeScript and Node typings the Claude Code adapter already has (npm --prefix adapters/claude-code run setup).",
+  "scripts": {
+    "typecheck": "node ../claude-code/node_modules/typescript/bin/tsc --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --erasableSyntaxOnly --verbatimModuleSyntax --skipLibCheck --typeRoots ../claude-code/node_modules/@types --types node main.ts client.ts options.ts ../mcp-relay/main.ts"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.16.1",
+    "zod": "4.6.7"
+  }
+}

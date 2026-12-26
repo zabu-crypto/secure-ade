@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/codec.rs",
+  "line": 2,
+  "rule": "stub.not_implemented"
+ }
+]

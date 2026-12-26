@@ -1,0 +1,19 @@
+/* The app's tooltip (src/tip.tsx): shown on hover and on keyboard focus, above or below its control,
+   kept inside the card it belongs to. */
+@keyframes tip-in { from { opacity: 0; transform: translateY(4px); } }
+.ctl-tiphost { position: relative; display: inline-flex; min-width: 0; flex: none; }
+.ctl-tiphost.shrink { flex: 0 1 auto; }
+.ctl-tiphost > .ctl-tip {
+  position: absolute; z-index: 40; left: 0; display: grid; gap: 3px; width: max-content; max-width: min(300px, var(--ctl-bounds, 92vw));
+  padding: 7px 10px; border-radius: var(--r-sm); background: oklch(0.21 0.008 var(--h) / 0.97);
+  font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--text-2); text-align: left; white-space: normal; overflow-wrap: anywhere;
+  pointer-events: none; animation: tip-in 0.12s var(--ease);
+}
+.ctl-tiphost > .ctl-tip[hidden] { display: none; }
+.ctl-tiphost > .ctl-tip.up { bottom: calc(100% + 7px); }
+.ctl-tiphost > .ctl-tip.down { top: calc(100% + 7px); }
+.ctl-tip > .ctl-tip-line { display: block; }
+.ctl-tip > .ctl-tip-line:first-child { color: var(--text); }
+.ctl-tip-line svg { vertical-align: -1px; margin-right: 5px; color: var(--text-3); }
+/* A stage node of the run map keeps its cell's width inside its tooltip's host (AU-14). */
+.ctl-tiphost.node-tip { display: flex; flex: 1 1 auto; width: 100%; }

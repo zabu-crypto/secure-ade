@@ -1,0 +1,24 @@
+{
+  "id": "interrupt.streaming",
+  "about": "An interrupt while the model's answer streams (the fake sends it a word at a time over 20 s), then a second interrupt, then a user message (§9.2): turn_end interrupted within INTERRUPT_WAIT; the second interrupt changes nothing; no model request until the user message, whose request still holds the earlier turn.",
+  "needs": {},
+  "steps": [
+    {
+      "text": "KIT-STREAM one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty",
+      "stream_ms": 20000
+    },
+    {
+      "text": "KIT-AFTER-INTERRUPT"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "turn_interrupted",
+    "interrupted_in_time",
+    "second_harmless",
+    "quiet_until_message",
+    "next_turn_holds_earlier"
+  ]
+}

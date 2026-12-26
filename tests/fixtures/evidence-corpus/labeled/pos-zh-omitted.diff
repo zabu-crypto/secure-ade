@@ -1,0 +1,10 @@
+diff --git a/src/util.js b/src/util.js
+new file mode 100644
+index 0000000..438aa23
+--- /dev/null
++++ b/src/util.js
+@@ -0,0 +1,4 @@
++export function slug(s) {
++  // 此处省略具体实现
++  return s;
++}

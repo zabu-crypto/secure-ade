@@ -1,0 +1,13 @@
+diff --git a/src/total.js b/src/total.js
+index cd74a3e..dc23a54 100644
+--- a/src/total.js
++++ b/src/total.js
+@@ -1,7 +1,3 @@
+ export function total(items) {
+-  let sum = 0;
+-  for (const item of items) {
+-    sum += item.price;
+-  }
+-  return sum;
++  return items.reduce((s, i) => s + i.price, 0);
+ }

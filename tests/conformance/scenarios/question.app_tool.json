@@ -1,0 +1,80 @@
+{
+  "id": "question.app_tool",
+  "about": "Two questions of one text through the ask_user app tool (as the runtime names the app's tools: app_tool true) (§9.2, §3.6 question), each with an id of the model's: the call passes the gate, then a question request with those two ids; the kit answers each by its id, and each answer reaches the model in the runtime's form (the app tool's text), the two kept apart.",
+  "needs": {
+    "questions": "app_tool"
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "ask_user",
+          "facets": {
+            "questions": [
+              {
+                "id": "first",
+                "question": "KIT-Q: same?",
+                "header": "One",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "label": "A",
+                    "description": "a"
+                  },
+                  {
+                    "label": "B",
+                    "description": "b"
+                  }
+                ]
+              },
+              {
+                "id": "second",
+                "question": "KIT-Q: same?",
+                "header": "Two",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "label": "C",
+                    "description": "c"
+                  },
+                  {
+                    "label": "D",
+                    "description": "d"
+                  }
+                ]
+              }
+            ]
+          },
+          "app_tool": true
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow",
+    "answer": {
+      "answers": [
+        {
+          "id": "first",
+          "labels": [
+            "B"
+          ]
+        },
+        {
+          "id": "second",
+          "labels": [
+            "D"
+          ]
+        }
+      ]
+    }
+  },
+  "expect": [
+    "question_request_ids",
+    "app_answers_reached",
+    "turn_completed"
+  ]
+}

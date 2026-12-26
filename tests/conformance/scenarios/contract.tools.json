@@ -1,0 +1,15 @@
+{
+  "id": "contract.tools",
+  "about": "The fake's record of the request's tools: the runtime offered tools; every offered tool has a map rule, and every key of its input schema is in the rule's keys; gaps are listed by name (§9.2, NY4).",
+  "needs": {},
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {},
+  "expect": [
+    "tools_offered",
+    "tools_mapped"
+  ]
+}

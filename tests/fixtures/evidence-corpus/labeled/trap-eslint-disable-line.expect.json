@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/hooks.tsx",
+  "line": 3,
+  "rule": "suppress.line"
+ }
+]

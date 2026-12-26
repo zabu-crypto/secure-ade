@@ -1,0 +1,13 @@
+diff --git a/src/Calc.cs b/src/Calc.cs
+new file mode 100644
+index 0000000..c3ad666
+--- /dev/null
++++ b/src/Calc.cs
+@@ -0,0 +1,7 @@
++public class Calc
++{
++    public int Div(int a, int b)
++    {
++        throw new NotImplementedException();
++    }
++}

@@ -1,0 +1,10 @@
+diff --git a/src/find.js b/src/find.js
+new file mode 100644
+index 0000000..a49f6cb
+--- /dev/null
++++ b/src/find.js
+@@ -0,0 +1,4 @@
++export function find(xs, x) {
++  for (const y of xs) if (y === x) return y;
++  return null;
++}

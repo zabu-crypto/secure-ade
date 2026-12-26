@@ -1,0 +1,8 @@
+diff --git a/src/cfg.rs b/src/cfg.rs
+new file mode 100644
+index 0000000..78c2c84
+--- /dev/null
++++ b/src/cfg.rs
+@@ -0,0 +1,2 @@
++#[allow(clippy::too_many_arguments)]
++pub fn build(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8) {}

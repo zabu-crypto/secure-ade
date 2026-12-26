@@ -1,0 +1,14 @@
+diff --git a/src/calc.go b/src/calc.go
+index 6b2fe19..4136ba3 100644
+--- a/src/calc.go
++++ b/src/calc.go
+@@ -1,5 +1,7 @@
+ package calc
+ 
+-func Add(a, b int) int {
+-	return a + b
++// ... existing code ...
++
++func Mul(a, b int) int {
++	return a * b
+ }

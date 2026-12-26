@@ -1,0 +1,7 @@
+{
+  "about": "The kit's own ACP agent (agent.js) as one agent of the ACP catalogue (crates/ade-core/runtimes/acp-registry.json's form; test data, never shipped): `run.mjs --catalogue` makes its entry as the Agents page does for 「更多 ACP agent」 (ade-headless catalogue-entry, runtimes.rs catalogue_entry: the template's generic declaration, own login only, every call observed, the generic `acp` tool map, the app's tools named `{id}`). The kit runs the generic path on it (R2). Its launch names the app's tools as the template does (FAKE_ACP_APP_PREFIX empty), and passes its own sign-in's folder, which a real agent finds in its home and the kit names in FAKE_ACP_HOME (the template passes no variable of its own: %FAKE_ACP_HOME%, from the core's environment).",
+  "id": "kit-catalogue",
+  "name": "Kit catalogue agent",
+  "website": "https://agentclientprotocol.com/",
+  "distribution": { "npx": { "package": "secure-ade-kit-fake-acp@1.0.0", "bin": "fake-acp", "args": [], "env": { "FAKE_ACP_APP_PREFIX": "", "FAKE_ACP_HOME": "%FAKE_ACP_HOME%" } } }
+}

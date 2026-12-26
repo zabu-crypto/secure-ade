@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/handler.py",
+  "line": 3,
+  "rule": "stub.py_not_implemented"
+ }
+]

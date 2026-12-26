@@ -1,0 +1,10 @@
+diff --git a/tests/math.test.js b/tests/math.test.js
+index f42f00d..ee46fd4 100644
+--- a/tests/math.test.js
++++ b/tests/math.test.js
+@@ -2,5 +2,4 @@ const { mul } = require('../src/mul');
+ 
+ test('mul', () => {
+   expect(mul(2, 3)).toBe(6);
+-  expect(mul(0, 3)).toBe(0);
+ });

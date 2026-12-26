@@ -1,0 +1,76 @@
+{
+  "id": "question.native",
+  "about": "Two questions (§9.2): a card request with two ids; each answer reaches the model in the runtime's form. The texts differ: a runtime that keys answers by text (Claude Code) cannot tell two of one text apart, so the core refuses those (controls.rs check_questions).",
+  "needs": {
+    "questions": "native"
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "ask_user",
+          "facets": {
+            "questions": [
+              {
+                "question": "KIT-Q1: pick one?",
+                "header": "One",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "label": "A",
+                    "description": "a"
+                  },
+                  {
+                    "label": "B",
+                    "description": "b"
+                  }
+                ]
+              },
+              {
+                "question": "KIT-Q2: pick another?",
+                "header": "Two",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "label": "C",
+                    "description": "c"
+                  },
+                  {
+                    "label": "D",
+                    "description": "d"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow",
+    "answer": {
+      "answers": [
+        {
+          "id": "0",
+          "labels": [
+            "B"
+          ]
+        },
+        {
+          "id": "1",
+          "labels": [
+            "D"
+          ]
+        }
+      ]
+    }
+  },
+  "expect": [
+    "answers_reached",
+    "turn_completed"
+  ]
+}

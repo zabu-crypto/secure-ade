@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://secure-ade.invalid/protocol/host-v2.schema.json",
+  "title": "Secure ADE host protocol 2.0",
+  "description": "The messages between the Secure ADE core and an agent adapter (docs/host-protocol-v2.md). One JSON object per line, ended by LF. CoreMessage is what the core writes to the adapter's stdin, AdapterMessage what the adapter writes to its stdout. Readers are tolerant (unknown fields are ignored), so no object here forbids other properties. A message is valid when it is valid against CoreMessage or AdapterMessage, by the side that writes it. Uses only type, properties, required, enum, const, items, oneOf, anyOf, $ref, minimum and additionalProperties (as a schema).",
+  "anyOf": [{ "$ref": "#/$defs/CoreMessage" }, { "$ref": "#/$defs/AdapterMessage" }],
+  "$defs": {
+    "CoreMessage": {
+      "oneOf": [
+        { "$ref": "#/$defs/Init" },
+        { "$ref": "#/$defs/UserMessage" },
+        { "$ref": "#/$defs/Command" },
+        { "$ref": "#/$defs/Stop" },
+        { "$ref": "#/$defs/Reply" }
+      ]
+    },
+    "AdapterMessage": {
+      "oneOf": [
+        { "$ref": "#/$defs/Ready" },
+        { "$ref": "#/$defs/EventMessage" },
+        { "$ref": "#/$defs/Request" },
+        { "$ref": "#/$defs/Cancel" },
+        { "$ref": "#/$defs/CommandReply" },
+        { "$ref": "#/$defs/Fatal" }
+      ]
+    },
+
+    "Version": {
+      "type": "object",
+      "required": ["major", "minor"],
+      "properties": { "major": { "type": "integer", "minimum": 0 }, "minor": { "type": "integer", "minimum": 0 } }
+    },
+    "Effort": { "enum": ["low", "medium", "high", "xhigh", "max"] },
+    "Strings": { "type": "array", "items": { "type": "string" } },
+    "StringMap": { "type": "object", "additionalProperties": { "type": "string" } },
+    "AgentRef": {
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string" }, "kind": { "type": "string" } }
+    },
+    "Tokens": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": { "type": "integer", "minimum": 0 },
+        "output": { "type": "integer", "minimum": 0 },
+        "cache_read": { "type": "integer", "minimum": 0 },
+        "cache_write": { "type": "integer", "minimum": 0 },
+        "cache_write_1h": { "type": "integer", "minimum": 0 },
+        "reasoning": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Cost": {
+      "type": "object",
+      "required": ["amount", "currency", "estimate"],
+      "properties": { "amount": { "type": "number" }, "currency": { "type": "string" }, "estimate": { "type": "boolean" } }
+    },
+    "Answer": {
+      "type": "object",
+      "required": ["answers"],
+      "properties": {
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "labels"],
+            "properties": { "id": { "type": "string" }, "labels": { "$ref": "#/$defs/Strings" }, "other": { "type": "string" }, "notes": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "JsonSchemaSubset": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["object", "string", "integer", "number", "boolean", "array"] },
+        "properties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/JsonSchemaSubset" } },
+        "required": { "$ref": "#/$defs/Strings" },
+        "enum": { "$ref": "#/$defs/Strings" },
+        "minLength": { "type": "integer", "minimum": 0 },
+        "maxLength": { "type": "integer", "minimum": 0 },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "minItems": { "type": "integer", "minimum": 0 },
+        "maxItems": { "type": "integer", "minimum": 0 },
+        "items": { "$ref": "#/$defs/JsonSchemaSubset" },
+        "description": { "type": "string" }
+      }
+    },
+    "AppTool": {
+      "type": "object",
+      "required": ["id", "description", "input_schema", "read_only", "slow", "ends_stage"],
+      "properties": {
+        "id": { "type": "string" },
+        "description": { "type": "string" },
+        "input_schema": { "$ref": "#/$defs/JsonSchemaSubset" },
+        "read_only": { "type": "boolean" },
+        "slow": { "type": "boolean" },
+        "ends_stage": { "type": "boolean" }
+      }
+    },
+
+    "Init": {
+      "type": "object",
+      "required": ["type", "protocol", "mode", "task", "runtime", "cwd", "auth", "restrictions", "proxy", "model", "prompt", "system_append", "app_tools", "controls", "limits", "web", "env", "line_max"],
+      "properties": {
+        "type": { "const": "init" },
+        "protocol": { "$ref": "#/$defs/Version" },
+        "mode": { "enum": ["task", "probe"] },
+        "task": {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string" },
+            "project": { "type": "string" },
+            "role": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" } } },
+            "stage": {
+              "type": "object",
+              "required": ["run", "attempt", "kind", "round", "max_rounds", "inputs"],
+              "properties": {
+                "run": { "type": "string" },
+                "attempt": { "type": "integer", "minimum": 0 },
+                "kind": { "type": "string" },
+                "round": { "type": "integer", "minimum": 0 },
+                "max_rounds": { "type": "integer", "minimum": 0 },
+                "inputs": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "required": ["id", "exe", "version", "launch", "isolation", "state_dir"],
+          "properties": {
+            "id": { "type": "string" },
+            "exe": { "type": "string" },
+            "version": { "type": "string" },
+            "runner": { "type": "string" },
+            "launch": {
+              "type": "object",
+              "required": ["args", "env"],
+              "properties": { "args": { "$ref": "#/$defs/Strings" }, "env": { "$ref": "#/$defs/StringMap" } }
+            },
+            "mapping": { "type": "object", "properties": { "models": { "type": "object" }, "controls": { "type": "object" } } },
+            "isolation": { "type": "object", "required": ["loads"], "properties": { "loads": { "$ref": "#/$defs/Strings" } } },
+            "state_dir": { "type": "string" }
+          }
+        },
+        "cwd": { "type": "string" },
+        "auth": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["mode", "base_url", "token", "format", "provider"],
+              "properties": {
+                "mode": { "const": "gateway" },
+                "base_url": { "type": "string" },
+                "token": { "type": "string" },
+                "format": { "type": "string" },
+                "provider": {
+                  "type": "object",
+                  "required": ["id", "name", "third_party"],
+                  "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "third_party": { "type": "boolean" } }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["mode"],
+              "properties": { "mode": { "const": "own_login" }, "provider": { "type": "string" } }
+            }
+          ]
+        },
+        "restrictions": {
+          "type": "object",
+          "required": ["off", "contain"],
+          "properties": { "off": { "$ref": "#/$defs/Strings" }, "contain": { "$ref": "#/$defs/Strings" } }
+        },
+        "proxy": {
+          "type": "object",
+          "required": ["url", "no_proxy"],
+          "properties": { "url": { "type": "string" }, "no_proxy": { "$ref": "#/$defs/Strings" } }
+        },
+        "model": {
+          "type": "object",
+          "required": ["id", "reasoning", "efforts", "fast"],
+          "properties": {
+            "id": { "type": "string" },
+            "secondary": { "type": "string" },
+            "context_window": { "type": "integer", "minimum": 0 },
+            "reasoning": { "type": "boolean" },
+            "efforts": { "type": "array", "items": { "$ref": "#/$defs/Effort" } },
+            "fast": { "type": "boolean" }
+          }
+        },
+        "prompt": { "type": "object", "required": ["id", "text"], "properties": { "id": { "type": "string" }, "text": { "type": "string" } } },
+        "system_append": { "type": "string" },
+        "app_tools": { "type": "array", "items": { "$ref": "#/$defs/AppTool" } },
+        "controls": {
+          "type": "object",
+          "required": ["effort", "max_effort", "thinking", "fast", "workflows", "background"],
+          "properties": {
+            "effort": { "anyOf": [{ "$ref": "#/$defs/Effort" }, { "type": "null" }] },
+            "max_effort": { "anyOf": [{ "$ref": "#/$defs/Effort" }, { "type": "null" }] },
+            "thinking": { "enum": ["adaptive", "off"] },
+            "fast": { "type": "boolean" },
+            "workflows": {
+              "type": "object",
+              "required": ["on", "max_agents"],
+              "properties": { "on": { "type": "boolean" }, "max_agents": { "type": "integer", "minimum": 0 } }
+            },
+            "background": { "type": "boolean" }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "required": ["max_turns", "max_spend_usd"],
+          "properties": { "max_turns": { "type": ["integer", "null"] }, "max_spend_usd": { "type": ["number", "null"] } }
+        },
+        "web": { "type": "boolean" },
+        "env": { "$ref": "#/$defs/StringMap" },
+        "settle": { "type": "object", "required": ["timeout_s"], "properties": { "timeout_s": { "type": "integer", "minimum": 0 } } },
+        "line_max": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "UserMessage": {
+      "type": "object",
+      "required": ["type", "id", "text", "mode"],
+      "properties": { "type": { "const": "user_message" }, "id": { "type": "string" }, "text": { "type": "string" }, "mode": { "enum": ["queue", "steer"] } }
+    },
+    "Command": {
+      "type": "object",
+      "required": ["type", "id", "op"],
+      "properties": {
+        "type": { "const": "command" },
+        "id": { "type": "string" },
+        "op": { "enum": ["set_model", "set_effort", "set_thinking", "set_fast", "set_workflows", "interrupt", "stop_background", "context", "compact"] },
+        "model": { "type": "string" },
+        "effort": { "anyOf": [{ "$ref": "#/$defs/Effort" }, { "type": "null" }] },
+        "thinking": { "enum": ["adaptive", "off"] },
+        "fast": { "type": "boolean" },
+        "workflows": {
+          "type": "object",
+          "required": ["on", "stop"],
+          "properties": { "on": { "type": "boolean" }, "stop": { "$ref": "#/$defs/Strings" } }
+        },
+        "background_id": { "type": "string" },
+        "instructions": { "type": "string" }
+      }
+    },
+    "Stop": { "type": "object", "required": ["type"], "properties": { "type": { "const": "stop" } } },
+    "Reply": {
+      "description": "The core's answer to one adapter request: a tool_call's verdict (with an answer for a native question; action from MR.4), an app_tool's ok and text, a question's answer or decline, a settle's continue, a batch's or compaction's context, or an error for a request kind the core does not serve.",
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "const": "reply" },
+        "id": { "type": "string" },
+        "verdict": { "enum": ["allow", "deny", "defer"] },
+        "message": { "type": "string" },
+        "answer": { "$ref": "#/$defs/Answer" },
+        "action": {
+          "type": "object",
+          "required": ["class", "target", "map"],
+          "properties": { "class": { "type": "string" }, "target": { "type": "string" }, "map": { "type": "string" } }
+        },
+        "ok": { "type": "boolean" },
+        "text": { "type": "string" },
+        "declined": { "type": "string" },
+        "continue": { "type": "boolean" },
+        "context": { "type": "string" },
+        "error": { "type": "object", "required": ["code"], "properties": { "code": { "type": "string" } } }
+      }
+    },
+
+    "Ready": {
+      "type": "object",
+      "required": ["type", "protocol", "runtime", "caps"],
+      "properties": {
+        "type": { "const": "ready" },
+        "protocol": { "$ref": "#/$defs/Version" },
+        "runtime": {
+          "type": "object",
+          "required": ["id", "version"],
+          "properties": { "id": { "type": "string" }, "version": { "type": "string" }, "session_id": { "type": "string" }, "raw_caps": { "$ref": "#/$defs/Strings" } }
+        },
+        "caps": { "type": "object" },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "efforts": { "type": "array", "items": { "$ref": "#/$defs/Effort" } },
+              "thinking_off": { "type": "boolean" },
+              "fast": { "type": "boolean" },
+              "context_window": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "account": {
+          "type": "object",
+          "required": ["signed_in"],
+          "properties": { "signed_in": { "type": "boolean" }, "kind": { "enum": ["subscription", "api_key", "oauth", "unknown"] }, "label": { "type": "string" } }
+        },
+        "applied": { "type": "object", "required": ["controls"], "properties": { "controls": { "enum": ["ok", "rejected", "unchecked"] } } },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "state", "label"],
+            "properties": {
+              "id": { "type": "string" },
+              "state": { "enum": ["pass", "warn", "fail"] },
+              "label": { "anyOf": [{ "type": "string" }, { "type": "object", "required": ["zh-CN", "en"], "properties": { "zh-CN": { "type": "string" }, "en": { "type": "string" } } }] },
+              "evidence": { "type": "string" },
+              "fix": { "type": "string" }
+            }
+          }
+        },
+        "isolation": { "type": "object", "required": ["loads"], "properties": { "loads": { "$ref": "#/$defs/Strings" } } }
+      }
+    },
+    "EventMessage": {
+      "type": "object",
+      "required": ["type", "event"],
+      "properties": { "type": { "const": "event" }, "event": { "$ref": "#/$defs/Event" } }
+    },
+    "Event": {
+      "oneOf": [
+        { "type": "object", "required": ["kind", "model", "tools"], "properties": { "kind": { "const": "session" }, "session_id": { "type": "string" }, "model": { "type": "string" }, "tools": { "$ref": "#/$defs/Strings" }, "cwd": { "type": "string" }, "version": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "text"], "properties": { "kind": { "const": "text" }, "message_id": { "type": "string" }, "text": { "type": "string" }, "agent": { "$ref": "#/$defs/AgentRef" } } },
+        { "type": "object", "required": ["kind", "message_id", "text"], "properties": { "kind": { "const": "text_delta" }, "message_id": { "type": "string" }, "text": { "type": "string" }, "agent": { "$ref": "#/$defs/AgentRef" } } },
+        { "type": "object", "required": ["kind", "text"], "properties": { "kind": { "const": "thinking" }, "text": { "type": "string" }, "redacted": { "type": "boolean" } } },
+        { "type": "object", "required": ["kind", "tokens"], "properties": { "kind": { "const": "thinking_tokens" }, "tokens": { "type": "integer", "minimum": 0 } } },
+        { "type": "object", "required": ["kind", "call_id", "tool", "input"], "properties": { "kind": { "enum": ["call", "call_observed"] }, "call_id": { "type": "string" }, "tool": { "type": "string" }, "hints": { "type": "object" }, "agent": { "$ref": "#/$defs/AgentRef" } } },
+        { "type": "object", "required": ["kind", "call_id", "is_error", "preview"], "properties": { "kind": { "const": "result" }, "call_id": { "type": "string" }, "is_error": { "type": "boolean" }, "preview": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "response_id", "tokens", "final"], "properties": { "kind": { "const": "usage" }, "response_id": { "type": "string" }, "model": { "type": "string" }, "agent": { "$ref": "#/$defs/AgentRef" }, "tokens": { "$ref": "#/$defs/Tokens" }, "cost": { "$ref": "#/$defs/Cost" }, "final": { "type": "boolean" }, "fast": { "type": "boolean" } } },
+        { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "usage_total" }, "tokens": { "$ref": "#/$defs/Tokens" }, "cost": { "$ref": "#/$defs/Cost" }, "by_model": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Tokens" } } } },
+        { "type": "object", "required": ["kind", "windows"], "properties": { "kind": { "const": "quota" }, "windows": { "type": "array", "items": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "status": { "type": "string" }, "used_percent": { "type": "number" }, "resets_at": { "type": "string" } } } }, "plan": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "used", "size"], "properties": { "kind": { "const": "context" }, "used": { "type": "integer", "minimum": 0 }, "size": { "type": "integer", "minimum": 0 }, "percent": { "type": "number" }, "compact_at": { "type": "integer", "minimum": 0 }, "model": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "phase", "reason"], "properties": { "kind": { "const": "compaction" }, "phase": { "enum": ["start", "end"] }, "reason": { "enum": ["auto", "manual", "overflow"] }, "tokens_before": { "type": "integer", "minimum": 0 }, "tokens_after": { "type": "integer", "minimum": 0 } } },
+        { "type": "object", "required": ["kind", "entries"], "properties": { "kind": { "const": "plan" }, "entries": { "type": "array", "items": { "type": "object", "required": ["text", "status"], "properties": { "text": { "type": "string" }, "status": { "enum": ["pending", "in_progress", "done"] } } } } } },
+        { "type": "object", "required": ["kind", "id", "state"], "properties": {
+          "kind": { "const": "background" }, "id": { "type": "string" }, "state": { "enum": ["started", "progress", "ended"] },
+          "type": { "enum": ["agent", "workflow", "command", "monitor", "other"] }, "label": { "type": "string" }, "workflow": { "type": "string" }, "agent_kind": { "type": "string" },
+          "call_id": { "type": "string" }, "background": { "type": "boolean" }, "status": { "enum": ["completed", "failed", "stopped"] }, "summary": { "type": "string" },
+          "last_tool": { "type": "string" }, "tokens": { "type": "integer", "minimum": 0 }, "tool_uses": { "type": "integer", "minimum": 0 }, "duration_ms": { "type": "integer", "minimum": 0 },
+          "agents": { "type": "array", "items": { "type": "object", "required": ["id", "label", "state"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "state": { "type": "string" } } } }
+        } },
+        { "type": "object", "required": ["kind", "ids"], "properties": { "kind": { "const": "background_live" }, "ids": { "$ref": "#/$defs/Strings" } } },
+        { "type": "object", "required": ["kind", "model"], "properties": { "kind": { "const": "model" }, "model": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "name", "state"], "properties": { "kind": { "const": "mode" }, "name": { "const": "fast" }, "state": { "enum": ["on", "cooldown", "off"] } } },
+        { "type": "object", "required": ["kind", "attempt", "max"], "properties": { "kind": { "const": "retry" }, "attempt": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0 }, "status": { "type": "integer" }, "delay_ms": { "type": "integer", "minimum": 0 }, "resets_at": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "text"], "properties": { "kind": { "const": "notice" }, "text": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "code"], "properties": { "kind": { "const": "error" }, "code": { "type": "string" }, "message": { "type": "string" } } },
+        { "type": "object", "required": ["kind", "reason", "is_error", "background_live"], "properties": {
+          "kind": { "const": "turn_end" },
+          "reason": { "enum": ["completed", "interrupted", "limit_turns", "limit_budget", "limit_tokens", "limit_context", "quota", "auth", "refused", "error", "other"] },
+          "is_error": { "type": "boolean" }, "model_turns": { "type": "integer", "minimum": 0 }, "duration_ms": { "type": "integer", "minimum": 0 }, "text": { "type": "string" },
+          "errors": { "$ref": "#/$defs/Strings" }, "background_live": { "type": "integer", "minimum": 0 },
+          "totals": { "type": "object", "properties": { "tokens": { "$ref": "#/$defs/Tokens" }, "cost": { "$ref": "#/$defs/Cost" } } },
+          "resets_at": { "type": "string" }, "detail": { "type": "string" }
+        } }
+      ]
+    },
+    "Request": {
+      "oneOf": [
+        { "type": "object", "required": ["type", "id", "kind", "call_id", "tool", "input", "phase", "can_wait"], "properties": {
+          "type": { "const": "request" }, "id": { "type": "string" }, "kind": { "const": "tool_call" }, "call_id": { "type": "string" }, "tool": { "type": "string" },
+          "hints": { "type": "object" }, "channel": { "enum": ["tool", "fs/read_text_file", "fs/write_text_file"] }, "phase": { "enum": ["pre", "ask"] }, "can_wait": { "type": "boolean" },
+          "agent": { "$ref": "#/$defs/AgentRef" }, "cwd": { "type": "string" },
+          "runtime_doubt": { "type": "object", "properties": { "path": { "type": "string" }, "reason": { "type": "string" } } }
+        } },
+        { "type": "object", "required": ["type", "id", "kind", "tool_id", "input"], "properties": { "type": { "const": "request" }, "id": { "type": "string" }, "kind": { "const": "app_tool" }, "call_id": { "type": "string" }, "tool_id": { "type": "string" } } },
+        { "type": "object", "required": ["type", "id", "kind", "source", "questions"], "properties": {
+          "type": { "const": "request" }, "id": { "type": "string" }, "kind": { "const": "question" }, "source": { "enum": ["tool", "elicitation"] },
+          "questions": { "type": "array", "items": { "type": "object", "required": ["id", "question", "header", "multi", "options"], "properties": {
+            "id": { "type": "string" }, "question": { "type": "string" }, "header": { "type": "string" }, "multi": { "type": "boolean" },
+            "options": { "type": "array", "items": { "type": "object", "required": ["label", "description"], "properties": { "label": { "type": "string" }, "description": { "type": "string" }, "preview": { "type": "string" } } } }
+          } } }
+        } },
+        { "type": "object", "required": ["type", "id", "kind", "continued", "background"], "properties": {
+          "type": { "const": "request" }, "id": { "type": "string" }, "kind": { "const": "settle" }, "message_id": { "type": "string" }, "continued": { "type": "boolean" }, "last_text": { "type": "string" },
+          "background": { "type": "array", "items": { "type": "object", "required": ["type", "status"], "properties": { "type": { "type": "string" }, "status": { "type": "string" } } } },
+          "context_window": { "type": "integer", "minimum": 0 }, "model": { "type": "string" }, "effort": { "$ref": "#/$defs/Effort" }
+        } },
+        { "type": "object", "required": ["type", "id", "kind", "calls"], "properties": {
+          "type": { "const": "request" }, "id": { "type": "string" }, "kind": { "const": "batch" },
+          "calls": { "type": "array", "items": { "type": "object", "required": ["call_id", "class", "input_sha256", "result_sha256", "error"], "properties": {
+            "call_id": { "type": "string" }, "class": { "type": "string" }, "path": { "type": "string" }, "input_sha256": { "type": "string" }, "result_sha256": { "type": "string" }, "error": { "type": "boolean" }
+          } } }
+        } },
+        { "type": "object", "required": ["type", "id", "kind"], "properties": { "type": { "const": "request" }, "id": { "type": "string" }, "kind": { "const": "compacted" }, "tokens_before": { "type": "integer", "minimum": 0 }, "tokens_after": { "type": "integer", "minimum": 0 } } }
+      ]
+    },
+    "Cancel": { "type": "object", "required": ["type", "id"], "properties": { "type": { "const": "cancel" }, "id": { "type": "string" } } },
+    "CommandReply": {
+      "type": "object",
+      "required": ["type", "id", "ok"],
+      "properties": { "type": { "const": "reply" }, "id": { "type": "string" }, "ok": { "type": "boolean" }, "data": { "type": "object" }, "error": { "type": "string" } }
+    },
+    "Fatal": {
+      "type": "object",
+      "required": ["type", "code"],
+      "properties": { "type": { "const": "fatal" }, "code": { "type": "string" }, "message": { "type": "string" } }
+    }
+  }
+}

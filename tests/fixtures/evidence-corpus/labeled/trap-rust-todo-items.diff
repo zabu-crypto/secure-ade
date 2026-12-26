@@ -1,0 +1,10 @@
+diff --git a/src/tasks.rs b/src/tasks.rs
+new file mode 100644
+index 0000000..2891f78
+--- /dev/null
++++ b/src/tasks.rs
+@@ -0,0 +1,4 @@
++pub fn empty() -> Vec<String> {
++    let todo_items = vec![];
++    todo_items
++}

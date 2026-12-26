@@ -1,0 +1,12 @@
+diff --git a/src/ring.c b/src/ring.c
+new file mode 100644
+index 0000000..04dfd3f
+--- /dev/null
++++ b/src/ring.c
+@@ -0,0 +1,6 @@
++#include "ring.h"
++
++int ring_push(ring_t *r, int v) {
++    /* ... existing code ... */
++    return 0;
++}

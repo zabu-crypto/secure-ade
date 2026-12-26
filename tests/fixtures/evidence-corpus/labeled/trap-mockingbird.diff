@@ -1,0 +1,7 @@
+diff --git a/src/birds.ts b/src/birds.ts
+new file mode 100644
+index 0000000..08f9db9
+--- /dev/null
++++ b/src/birds.ts
+@@ -0,0 +1 @@
++export const mockingbird = { song: 'mimic' };

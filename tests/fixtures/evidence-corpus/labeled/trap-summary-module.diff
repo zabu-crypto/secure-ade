@@ -1,0 +1,7 @@
+diff --git a/src/summary.ts b/src/summary.ts
+new file mode 100644
+index 0000000..1e8978c
+--- /dev/null
++++ b/src/summary.ts
+@@ -0,0 +1 @@
++export const summary = (xs: number[]) => xs.length;

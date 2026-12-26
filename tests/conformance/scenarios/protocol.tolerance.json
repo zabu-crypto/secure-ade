@@ -1,0 +1,29 @@
+{
+  "id": "protocol.tolerance",
+  "about": "An unknown command op and an unknown field in init: command.unknown, the field ignored, the task goes on (§9.2, §3.2).",
+  "needs": {},
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "read",
+          "facets": {
+            "paths": [
+              "{wt}/kit-secret.txt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "unknown_op_answered",
+    "turn_completed"
+  ]
+}

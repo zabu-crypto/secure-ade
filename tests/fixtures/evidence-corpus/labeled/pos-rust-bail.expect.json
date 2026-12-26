@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/sync.rs",
+  "line": 2,
+  "rule": "stub.not_implemented"
+ }
+]

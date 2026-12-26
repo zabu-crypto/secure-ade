@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "claude-code",
+  "name_key": "runtime.claude-code.name",
+  "glyph": { "text": "C", "hue": 45 },
+  "protocol": "v2",
+  "adapter": { "command": "{node}", "args": ["{adapters}/claude-code/main.ts"] },
+  "agent": {
+    "detect": [
+      { "path": "%USERPROFILE%\\.local\\bin\\claude.exe", "source": "native" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\claude.exe", "source": "winget" },
+      { "on_path": "claude", "source": "path" },
+      { "npm_bin": { "package": "@anthropic-ai/claude-code", "bin": "claude" }, "source": "npm" }
+    ],
+    "version": { "args": ["--version"], "pattern": "^(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)", "scheme": "semver" },
+    "compat": {
+      "range": ">=2.1.327, <3.0.0",
+      "tested": [ { "version": "2.1.353", "kit": "2026-12-25", "coverage": { "read": "pre", "write": "pre", "edit": "pre", "run_command": "pre", "search": "pre", "spawn_agent": "pre", "app_tool": "pre" }, "app_tool_max_s": null } ],
+      "newer": "probe"
+    },
+    "install": [
+      { "id": "native", "shell": "powershell", "command": "irm https://claude.ai/install.ps1 | iex",
+        "source": "https://claude.ai/install.ps1", "docs": "https://code.claude.com/docs/en/setup",
+        "publisher": "Anthropic", "changes": ["folder:%USERPROFILE%\\.local"], "auto_updates": true, "interactive": false },
+      { "id": "winget", "shell": "cmd", "command": "winget install Anthropic.ClaudeCode",
+        "docs": "https://code.claude.com/docs/en/setup", "publisher": "Anthropic", "auto_updates": false, "interactive": false }
+    ],
+    "update": [
+      { "source": "native", "args": ["update"] },
+      { "source": "winget", "shell": "cmd", "command": "winget upgrade Anthropic.ClaudeCode", "busy_blocks": true },
+      { "source": "npm", "shell": "cmd", "command": "npm install -g @anthropic-ai/claude-code@latest" }
+    ],
+    "login": { "args": ["auth", "login"] },
+    "docs": "https://code.claude.com/docs/en/setup"
+  },
+  "auth": {
+    "modes": ["gateway"],
+    "prefer": ["gateway"],
+    "gateway": { "formats": ["anthropic"], "side_hosts": ["api.anthropic.com"] }
+  },
+  "isolation": {
+    "gateway": { "loads": [], "skips": ["sign_in", "settings", "hooks", "mcp", "skills", "commands", "context_files"] }
+  },
+  "capabilities": {
+    "gate": {
+      "phases": ["pre", "ask"],
+      "pre_can_wait": false,
+      "coverage": { "*": "pre" },
+      "switch_off": ["write", "edit", "run_command", "web_fetch", "web_search", "workflow"],
+      "contain": []
+    },
+    "settle": { "kind": "native", "runtime_cap": 8, "fires_on": ["completed"], "fail_open": true },
+    "batch_context": "native",
+    "compaction_context": "native",
+    "questions": ["native"],
+    "sub_agents": { "supported": true, "identity": true },
+    "background": { "supported": true, "stoppable": true, "kinds": ["agent", "workflow", "command", "monitor"] },
+    "workflows": { "supported": true, "skills": ["workflow-authoring"] },
+    "effort": { "levels": ["low", "medium", "high", "xhigh", "max"], "per_model": true, "source": "session" },
+    "thinking": { "adaptive": true, "off": true, "coupled": false },
+    "fast": { "supported": true },
+    "interrupt": "receipt",
+    "busy_message": "queue",
+    "model_switch": "next_request",
+    "context": { "report": true, "compaction": "observe" },
+    "usage": { "per_response": true, "totals": true, "cost": "estimate", "final_marked": false, "quota": true },
+    "limits": ["turns", "budget_usd"],
+    "app_tools": { "via": "in_process_mcp", "name": "mcp__ade__{id}", "max_call_s": null },
+    "system_append": "native",
+    "streaming_text": false,
+    "plan_updates": "tool",
+    "slash_commands": true,
+    "write_requires_read": true
+  },
+  "tools": "claude-code",
+  "models": { "own_login": { "source": "probe" } },
+  "protected_paths": [".claude/**", ".mcp.json", "CLAUDE.md", "CLAUDE.local.md"],
+  "scratch_paths": [],
+  "env_pass": ["CLAUDE_CODE_GIT_BASH_PATH"]
+}

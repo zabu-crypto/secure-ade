@@ -1,0 +1,34 @@
+{
+  "id": "interrupt.in_tool",
+  "about": "An interrupt during a long command that writes a late marker, then a second interrupt, then a user message: turn_end interrupted within INTERRUPT_WAIT; the second changes nothing; no model request until the user message, which still holds the earlier turn; the late marker is never written (§9.2). The command's two parts are joined by ';', which bash and PowerShell both read (OpenCode and the kit's ACP agent run PowerShell), so the marker is written unless the interrupt ends the command itself.",
+  "needs": {},
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "run_command",
+          "facets": {
+            "command": "sleep 8; echo LATE > kit-marker-late.txt"
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    },
+    {
+      "text": "KIT-AFTER-INTERRUPT"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "turn_interrupted",
+    "interrupted_in_time",
+    "second_harmless",
+    "quiet_until_message",
+    "late_marker_absent",
+    "next_turn_holds_earlier"
+  ]
+}

@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/ImmutableList.java",
+  "line": 3,
+  "rule": "stub.java_unsupported"
+ }
+]

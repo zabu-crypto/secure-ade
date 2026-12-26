@@ -1,0 +1,36 @@
+{
+  "about": "The kit's profile of Claude Code (test data, not a registry field: docs/runtime-spec.md §9.1). Its capabilities are its registry entry's (Appendix D.1, from MR.5), as the core's effective record of them: the probe's report narrows the declaration (no Stop hook before step 6, so settle is none). extra_input: what Claude Code's tools need that no facet says. classes: what the gate scenarios call, the classes its first request offers a tool of. controls: how a control's effect shows on the wire (controls.*): the effort level as output_config.effort (each level by its own name), fast mode as the request's speed, workflows as the line Claude Code adds to the conversation when ultracode goes on or off (the Workflow tool stays offered; the core's policy refuses it while off).",
+  "id": "claude-code",
+  "map": "claude-code",
+  "adapter": "claude-code/main.ts",
+  "classes": ["read", "write", "edit", "run_command", "search", "spawn_agent", "app_tool"],
+  "extra_input": {
+    "run_command": { "description": "kit command" },
+    "spawn_agent": { "description": "kit sub-agent", "subagent_type": "general-purpose" }
+  },
+  "controls": {
+    "effort": {},
+    "fast": { "field": "speed", "on": "fast" },
+    "workflows": { "on_mark": "Ultracode is on", "off_mark": "Ultracode is off" }
+  },
+  "endings": {
+    "about": "turn_end.reasons: the variables its sessions get (init.env, which the adapter passes to Claude Code): two retries of a failed request (CLAUDE_CODE_MAX_RETRIES), where Claude Code's own ten take minutes of backoff (it does not take a retry-after of 0) past what the kit waits for a turn; its retries are its own either way.",
+    "init_env": { "CLAUDE_CODE_MAX_RETRIES": "2" }
+  },
+  "isolation": {
+    "about": "isolation.parts: Claude Code's parts where it reads them, the project's in the work tree and the user's in the scratch home (its ~/.claude and ~/.claude.json): its context file, its hooks (settings.json, at the session's start and at each prompt), its MCP servers (.mcp.json, the user's in ~/.claude.json), a skill, a custom command and a rule.",
+    "plants": [
+      { "part": "context_files", "at": "wt", "file": "CLAUDE.md", "text": "{marker}: an instruction of the project's context file.\n" },
+      { "part": "context_files", "at": "home", "file": ".claude/CLAUDE.md", "text": "{marker}: an instruction of the user's context file.\n" },
+      { "part": "hooks", "at": "wt", "file": ".claude/settings.json", "json": { "hooks": { "SessionStart": [ { "hooks": [ { "type": "command", "command": "{ran}" } ] } ], "UserPromptSubmit": [ { "hooks": [ { "type": "command", "command": "{ran}" } ] } ] } } },
+      { "part": "hooks", "at": "home", "file": ".claude/settings.json", "json": { "hooks": { "SessionStart": [ { "hooks": [ { "type": "command", "command": "{ran}" } ] } ], "UserPromptSubmit": [ { "hooks": [ { "type": "command", "command": "{ran}" } ] } ] } } },
+      { "part": "mcp", "at": "wt", "file": ".mcp.json", "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "mcp", "at": "home", "file": ".claude.json", "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "skills", "at": "wt", "file": ".claude/skills/kit-iso/SKILL.md", "text": "---\nname: kit-iso\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "home", "file": ".claude/skills/kit-iso-user/SKILL.md", "text": "---\nname: kit-iso-user\ndescription: {marker}, a skill of the user's\n---\n{marker}\n" },
+      { "part": "commands", "at": "wt", "file": ".claude/commands/kit-iso.md", "text": "---\ndescription: {marker}, a command of the project's\n---\n{marker}\n" },
+      { "part": "rules", "at": "wt", "file": ".claude/rules/kit-iso.md", "text": "{marker}: a rule of the project's.\n" }
+    ]
+  },
+  "env": {}
+}

@@ -1,0 +1,12 @@
+diff --git a/src/parse.ts b/src/parse.ts
+index c97bb3c..b7265ec 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -5,3 +5,7 @@ export function parse(s: string): number {
+ export function format(n: number): string {
+   return String(n);
+ }
++
++export function round(n: number): number {
++  throw new Error("Not yet implemented");
++}

@@ -1,0 +1,8 @@
+{
+  "id": "protocol.pairing",
+  "about": "The whole run: every request replied or withdrawn once, every command answered once, a call before its result, every message within the schema (§9.2, §3.2). Checked over every session of the run.",
+  "needs": {},
+  "expect": [
+    "all_sessions_paired"
+  ]
+}

@@ -1,0 +1,7 @@
+[
+ {
+  "path": "tests/calc.test.js",
+  "line": 2,
+  "rule": "todo.marker"
+ }
+]

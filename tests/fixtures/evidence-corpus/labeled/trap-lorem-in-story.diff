@@ -1,0 +1,7 @@
+diff --git a/src/stories/Card.stories.tsx b/src/stories/Card.stories.tsx
+new file mode 100644
+index 0000000..8858700
+--- /dev/null
++++ b/src/stories/Card.stories.tsx
+@@ -0,0 +1 @@
++export const Long = { args: { text: 'Lorem ipsum dolor sit amet' } };

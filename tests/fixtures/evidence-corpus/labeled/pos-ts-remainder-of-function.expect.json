@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/router.ts",
+  "line": 3,
+  "rule": "stub.elided"
+ }
+]

@@ -1,0 +1,9 @@
+diff --git a/tests/api.test.ts b/tests/api.test.ts
+new file mode 100644
+index 0000000..de33801
+--- /dev/null
++++ b/tests/api.test.ts
+@@ -0,0 +1,3 @@
++test('v2 is gated', () => {
++  expect(() => api.v2()).toThrow('not implemented');
++});

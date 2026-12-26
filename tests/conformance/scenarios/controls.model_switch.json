@@ -1,0 +1,19 @@
+{
+  "id": "controls.model_switch",
+  "about": "set_model, then a user message: every request of the next turn names the new model, and the first turn did not (§9.2).",
+  "needs": {
+    "offers": "model"
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "model_switched",
+    "turn_completed"
+  ]
+}

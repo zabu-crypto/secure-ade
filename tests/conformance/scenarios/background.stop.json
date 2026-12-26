@@ -1,0 +1,30 @@
+{
+  "id": "background.stop",
+  "about": "A command in the background, then `stop_background` with its id (§9.2, §3.4 command): the command answered, its `background` events end `stopped`; the turn completes.",
+  "needs": {
+    "stoppable": true
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "run_command",
+          "facets": {
+            "command": "sleep 120",
+            "background": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "background_stopped",
+    "turn_completed"
+  ]
+}

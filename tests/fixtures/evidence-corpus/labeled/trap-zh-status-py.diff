@@ -1,0 +1,10 @@
+diff --git a/src/status.py b/src/status.py
+new file mode 100644
+index 0000000..ac69757
+--- /dev/null
++++ b/src/status.py
+@@ -0,0 +1,4 @@
++STATUS_CHOICES = [('todo', '未实现'), ('done', '已实现')]
++
++def label(code):
++    return dict(STATUS_CHOICES)[code]

@@ -1,0 +1,9 @@
+diff --git a/src/codec.rs b/src/codec.rs
+new file mode 100644
+index 0000000..d2f0a4a
+--- /dev/null
++++ b/src/codec.rs
+@@ -0,0 +1,3 @@
++pub fn decode(b: &[u8]) -> Result<Vec<u8>, String> {
++    Err("not implemented".into())
++}

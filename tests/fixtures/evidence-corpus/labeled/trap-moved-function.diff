@@ -1,0 +1,37 @@
+diff --git a/src/a.js b/src/a.js
+index 62da923..d28d1d8 100644
+--- a/src/a.js
++++ b/src/a.js
+@@ -1,4 +1,5 @@
+ import x from 'x';
++import { helper } from './b';
+ 
+ export function main() {
+   return helper(1);
+@@ -7,12 +8,3 @@ export function main() {
+ export function other() {
+   return 2;
+ }
+-
+-function helper(v) {
+-  const a = v * 2;
+-  const b = a + 1;
+-  const c = b * 3;
+-  log(a, b, c);
+-  check(c);
+-  return c;
+-}
+diff --git a/src/b.js b/src/b.js
+new file mode 100644
+index 0000000..381fdd5
+--- /dev/null
++++ b/src/b.js
+@@ -0,0 +1,8 @@
++export function helper(v) {
++  const a = v * 2;
++  const b = a + 1;
++  const c = b * 3;
++  log(a, b, c);
++  check(c);
++  return c;
++}

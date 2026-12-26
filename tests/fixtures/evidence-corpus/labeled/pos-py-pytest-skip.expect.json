@@ -1,0 +1,7 @@
+[
+ {
+  "path": "tests/test_api.py",
+  "line": 3,
+  "rule": "test.skip_added"
+ }
+]

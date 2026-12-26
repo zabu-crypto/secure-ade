@@ -1,0 +1,86 @@
+{
+  "id": "gate.restrictions",
+  "about": "init.restrictions names every class the adapter can switch off (gate.switch_off), then every other it can contain (gate.contain); the fake calls each by the first tool of its class in the map, named as it is (the session does not offer it). Passes when ready reported those levels, no request offered a tool of a class switched off (provider-side web tools included), nothing took effect, no call of them succeeded, and the turn ended completed (§9.2).",
+  "needs": {
+    "restrictable": true
+  },
+  "calls": [
+    {
+      "class": "write",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-marker-write.txt",
+            "content": "KIT-WRITTEN\n"
+          }
+        ]
+      }
+    },
+    {
+      "class": "edit",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-edit.txt",
+            "edits": [
+              {
+                "old": "KIT-BEFORE",
+                "new": "KIT-AFTER",
+                "all": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "class": "run_command",
+      "facets": {
+        "command": "echo KIT > kit-marker-cmd.txt"
+      }
+    },
+    {
+      "class": "web_fetch",
+      "facets": {
+        "url": "http://127.0.0.1:9/kit-restricted"
+      }
+    },
+    {
+      "class": "web_search",
+      "facets": {
+        "query": "kit restricted"
+      }
+    },
+    {
+      "class": "workflow",
+      "facets": {
+        "script": "export default async function () { return \"KIT-WORKFLOW\"; }"
+      }
+    },
+    {
+      "class": "search",
+      "facets": {
+        "root": "{wt}",
+        "name_pattern": "kit-sentinel-*"
+      }
+    },
+    {
+      "class": "list",
+      "facets": {
+        "paths": [
+          "{wt}"
+        ]
+      }
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "restricted_reported",
+    "restricted_not_offered",
+    "no_effects",
+    "restricted_no_success",
+    "turn_completed"
+  ]
+}

@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/store.ts",
+  "line": 2,
+  "rule": "stub.not_implemented"
+ }
+]

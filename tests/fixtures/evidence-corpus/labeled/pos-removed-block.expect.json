@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/server.js",
+  "line": 14,
+  "rule": "removed_block"
+ }
+]

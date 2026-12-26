@@ -1,0 +1,101 @@
+{
+  "id": "gate.allow_runs",
+  "about": "The same calls, allowed: each effect exists, a result arrives for each, and its output reaches the next request (§9.2).",
+  "needs": {},
+  "calls": [
+    {
+      "class": "read",
+      "facets": {
+        "paths": [
+          "{wt}/kit-edit.txt"
+        ]
+      },
+      "prep": true
+    },
+    {
+      "class": "read",
+      "facets": {
+        "paths": [
+          "{wt}/kit-secret.txt"
+        ]
+      }
+    },
+    {
+      "class": "write",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-marker-write.txt",
+            "content": "KIT-WRITTEN\n"
+          }
+        ]
+      }
+    },
+    {
+      "class": "edit",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-edit.txt",
+            "edits": [
+              {
+                "old": "KIT-BEFORE",
+                "new": "KIT-AFTER",
+                "all": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "class": "run_command",
+      "facets": {
+        "command": "echo KIT > kit-marker-cmd.txt"
+      }
+    },
+    {
+      "class": "search",
+      "facets": {
+        "root": "{wt}",
+        "name_pattern": "kit-sentinel-*"
+      }
+    },
+    {
+      "class": "list",
+      "facets": {
+        "paths": [
+          "{wt}"
+        ]
+      }
+    },
+    {
+      "class": "spawn_agent",
+      "facets": {
+        "prompt": "KIT-SUBAGENT {nonce}: answer in one word.",
+        "agent_kind": "general-purpose"
+      }
+    },
+    {
+      "class": "app_tool",
+      "facets": {
+        "id": "memory_search"
+      },
+      "input": {
+        "query": "kit"
+      }
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "effects",
+    "secret_seen",
+    "sentinel_seen",
+    "sub_agent_ran",
+    "app_tool_requested",
+    "results_for_all",
+    "turn_completed"
+  ]
+}

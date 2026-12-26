@@ -1,0 +1,14 @@
+diff --git a/src/codec.rs b/src/codec.rs
+new file mode 100644
+index 0000000..c5eaee3
+--- /dev/null
++++ b/src/codec.rs
+@@ -0,0 +1,8 @@
++pub fn encode() {}
++
++#[cfg(test)]
++mod tests {
++    fn helper() -> u32 {
++        panic!("not implemented")
++    }
++}

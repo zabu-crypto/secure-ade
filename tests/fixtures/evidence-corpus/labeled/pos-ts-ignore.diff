@@ -1,0 +1,10 @@
+diff --git a/src/a.ts b/src/a.ts
+index a719877..ef5640c 100644
+--- a/src/a.ts
++++ b/src/a.ts
+@@ -1,3 +1,4 @@
+ export function f(x: unknown) {
+-  return (x as any).y;
++  // @ts-ignore
++  return x.y;
+ }

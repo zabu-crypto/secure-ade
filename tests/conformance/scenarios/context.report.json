@@ -1,0 +1,19 @@
+{
+  "id": "context.report",
+  "about": "A turn, then the context command: its answer carries the window's use and size (§9.2, §3.4 command context).",
+  "needs": {
+    "offers": "context"
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "context_reported",
+    "turn_completed"
+  ]
+}

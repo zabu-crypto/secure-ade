@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "opencode",
+  "name_key": "runtime.opencode.name",
+  "glyph": { "text": "O", "hue": 150 },
+  "protocol": "acp",
+  "agent": {
+    "detect": [
+      { "on_path": "opencode", "source": "path" },
+      { "npm_bin": { "package": "@opencode/cli", "bin": "opencode" }, "source": "npm" },
+      { "npm_bin": { "package": "opencode-ai", "bin": "opencode" }, "source": "npm" }
+    ],
+    "version": { "args": ["--version"], "pattern": "(\\d+\\.\\d+\\.\\d+)", "scheme": "semver" },
+    "compat": { "acp_protocol": 1, "range": ">=2.6.7, <3.0.0",
+                "tested": [ { "version": "2.6.7", "kit": "2026-12-25", "coverage": { "read": "ask", "write": "ask", "edit": "ask", "run_command": "ask", "search": "ask", "app_tool": "ask" }, "app_tool_max_s": null } ],
+                "newer": "probe" },
+    "launch": {
+      "args": ["acp"],
+      "env": { "OPENCODE_DISABLE_AUTOUPDATE": "1", "OPENCODE_DISABLE_MODELS_FETCH": "1", "OPENCODE_DISABLE_FILEWATCHER": "1", "OPENCODE_DISABLE_CLAUDE_CODE": "1" }
+    },
+    "ask_all": { "args": [], "env": {} },
+    "install": [
+      { "id": "npm", "shell": "cmd", "command": "npm install -g @opencode/cli", "docs": "https://opencode.ai/docs/", "publisher": "OpenCode", "needs": ["node>=14.14"], "auto_updates": false, "interactive": false },
+      { "id": "zip", "link": "https://opencode.ai/docs/" }
+    ],
+    "update": [ { "source": "npm", "shell": "cmd", "command": "npm install -g @opencode/cli@latest" } ],
+    "login": { "args": ["auth", "login"] },
+    "docs": "https://opencode.ai/docs/acp/"
+  },
+  "auth": {
+    "modes": ["gateway", "own_login"],
+    "prefer": ["gateway", "own_login"],
+    "gateway": { "formats": ["anthropic"], "side_hosts": [] },
+    "own_login": { "hosts": {
+      "anthropic": ["api.anthropic.com", "platform.claude.com", "claude.ai"],
+      "openai": ["api.openai.com", "auth.openai.com", "chatgpt.com"],
+      "github-copilot": ["api.githubcopilot.com", "api.github.com", "github.com"],
+      "google": ["generativelanguage.googleapis.com", "oauth2.googleapis.com"],
+      "openrouter": ["openrouter.ai"],
+      "opencode": ["opencode.ai"],
+      "groq": ["api.groq.com"],
+      "xai": ["api.x.ai"],
+      "deepseek": ["api.deepseek.com"],
+      "mistral": ["api.mistral.ai"],
+      "zai": ["api.z.ai"],
+      "moonshotai": ["api.moonshot.ai"],
+      "cerebras": ["api.cerebras.ai"],
+      "fireworks-ai": ["api.fireworks.ai"],
+      "togetherai": ["api.together.xyz"]
+    } }
+  },
+  "isolation": {
+    "gateway": { "loads": [], "skips": ["sign_in", "settings", "mcp", "extensions", "skills", "commands", "context_files", "rules"] },
+    "own_login": { "loads": ["sign_in", "settings", "mcp", "extensions", "skills", "commands", "context_files", "rules"], "skips": [] }
+  },
+  "capabilities": {
+    "gate": {
+      "phases": ["ask"],
+      "pre_can_wait": true,
+      "coverage": { "*": "ask", "other": "observe", "spawn_agent": "observe", "list": "off", "plan": "off", "workflow": "off", "internal": "off" },
+      "switch_off": ["write", "edit", "run_command", "web_fetch", "web_search"],
+      "contain": []
+    },
+    "settle": { "kind": "none" },
+    "batch_context": "none",
+    "compaction_context": "none",
+    "questions": ["elicitation", "app_tool"],
+    "sub_agents": { "supported": false, "identity": false },
+    "background": { "supported": false, "stoppable": false, "kinds": [] },
+    "workflows": { "supported": false, "skills": [] },
+    "effort": { "levels": ["low", "medium", "high", "xhigh", "max"], "per_model": true, "source": "session", "start_only": true },
+    "thinking": { "adaptive": true, "off": false, "coupled": false },
+    "fast": { "supported": false },
+    "interrupt": "cancel",
+    "busy_message": "queue",
+    "model_switch": "next_turn",
+    "context": { "report": true, "compaction": "observe" },
+    "usage": { "per_response": false, "totals": true, "cost": "estimate", "final_marked": true, "quota": false },
+    "limits": [],
+    "app_tools": { "via": "mcp_relay", "name": "ade_{id}", "max_call_s": null },
+    "system_append": "native",
+    "streaming_text": true,
+    "plan_updates": "event",
+    "slash_commands": true,
+    "write_requires_read": false,
+    "turn_end": { "instead": { "limit_tokens": "error", "limit_context": "error" }, "retries": "none" }
+  },
+  "tools": "acp-opencode",
+  "models": {
+    "gateway": { "option": { "category": "model" }, "value": "anthropic/{model}" },
+    "own_login": { "source": "probe", "option": { "category": "model" } }
+  },
+  "controls": {
+    "effort": { "option": { "category": "thought_level" }, "values": { "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max", "default": "default" }, "start_only": true }
+  },
+  "config": {
+    "env": "OPENCODE_CONFIG_CONTENT",
+    "base": { "update": "disable", "share": "disabled", "automations": false, "snapshots": false },
+    "ask_all": { "permissions": [ { "action": "*", "resource": "*", "effect": "ask" } ] },
+    "system": { "instructions": ["{system_file}"] },
+    "relay": { "mcp": { "servers": { "ade": { "type": "local", "command": "{relay_argv}", "environment": "{relay_env}", "codemode": false, "timeout": { "execution": 3600000 } } } } },
+    "modes": {
+      "gateway": {
+        "env": {
+          "XDG_CONFIG_HOME": "{state_dir}\\opencode\\config", "XDG_DATA_HOME": "{state_dir}\\opencode\\data",
+          "XDG_CACHE_HOME": "{state_dir}\\opencode\\cache", "XDG_STATE_HOME": "{state_dir}\\opencode\\state",
+          "OPENCODE_DISABLE_PROJECT_CONFIG": "1", "OPENCODE_DISABLE_FREE_MODELS": "1"
+        },
+        "key_env": "ADE_GATEWAY_TOKEN",
+        "config": {
+          "model": "anthropic/{model}",
+          "agents": { "title": { "model": "anthropic/{small_model}" } },
+          "providers": { "anthropic": { "settings": { "baseURL": "{gateway}/v1", "apiKey": "{env:ADE_GATEWAY_TOKEN}" }, "models": { "{model}": { "name": "{model}" }, "{small_model}": { "name": "{small_model}" } } } }
+        }
+      },
+      "own_login": { "env": {}, "config": {} }
+    },
+    "off": {
+      "write": { "permissions": [ { "action": "edit", "resource": "*", "effect": "deny" } ] },
+      "edit": { "permissions": [ { "action": "edit", "resource": "*", "effect": "deny" } ] },
+      "run_command": { "permissions": [ { "action": "shell", "resource": "*", "effect": "deny" } ] },
+      "web_fetch": { "permissions": [ { "action": "webfetch", "resource": "*", "effect": "deny" }, { "action": "execute", "resource": "*", "effect": "deny" } ] },
+      "web_search": { "permissions": [ { "action": "websearch", "resource": "*", "effect": "deny" } ] }
+    },
+    "contain": {},
+    "usage": { "input": "without_cache" }
+  },
+  "protected_paths": ["opencode.json", "opencode.jsonc", ".opencode/**"],
+  "scratch_paths": [],
+  "env_pass": ["XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "OPENCODE_CONFIG"]
+}

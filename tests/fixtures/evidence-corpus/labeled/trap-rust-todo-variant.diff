@@ -1,0 +1,12 @@
+diff --git a/src/plan.rs b/src/plan.rs
+new file mode 100644
+index 0000000..b9ed2ff
+--- /dev/null
++++ b/src/plan.rs
+@@ -0,0 +1,6 @@
++pub fn rank(s: Status) -> u8 {
++    match s {
++        Status::Todo => 0,
++        Status::Done => 1,
++    }
++}

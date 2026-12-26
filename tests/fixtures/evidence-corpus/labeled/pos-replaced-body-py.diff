@@ -1,0 +1,11 @@
+diff --git a/src/stats.py b/src/stats.py
+index b202dc4..0e90b12 100644
+--- a/src/stats.py
++++ b/src/stats.py
+@@ -1,5 +1,2 @@
+ def mean(xs):
+-    total = 0
+-    for x in xs:
+-        total += x
+-    return total / len(xs)
++    pass

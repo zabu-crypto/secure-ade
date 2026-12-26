@@ -1,0 +1,12 @@
+diff --git a/tests/add.test.js b/tests/add.test.js
+index bd82d07..d08c965 100644
+--- a/tests/add.test.js
++++ b/tests/add.test.js
+@@ -3,3 +3,7 @@ const { add } = require('../src/add');
+ test('adds', () => {
+   expect(add(1, 2)).toBe(3);
+ });
++
++it.skip('adds negatives', () => {
++  expect(add(-1, -2)).toBe(-3);
++});

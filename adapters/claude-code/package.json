@@ -1,0 +1,19 @@
+{
+  "name": "secure-ade-adapter-claude-code",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Secure ADE's Claude Code adapter: runs one task, or the doctor's probe, with the Claude Agent SDK on the user's own Claude Code (pathToClaudeCodeExecutable), and speaks host protocol v2 with the core over stdin/stdout (docs/host-protocol-v2.md). Installed without the SDK's optional Claude Code binary: npm run setup.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "setup": "npm ci --omit=optional"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.353",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

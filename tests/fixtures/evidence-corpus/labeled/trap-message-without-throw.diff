@@ -1,0 +1,8 @@
+diff --git a/src/routes.ts b/src/routes.ts
+new file mode 100644
+index 0000000..8d1d26c
+--- /dev/null
++++ b/src/routes.ts
+@@ -0,0 +1,2 @@
++const MSG = 'This route is not implemented on the server yet';
++export const message = () => MSG;

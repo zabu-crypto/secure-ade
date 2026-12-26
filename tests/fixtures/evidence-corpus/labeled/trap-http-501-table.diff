@@ -1,0 +1,12 @@
+diff --git a/src/status.py b/src/status.py
+new file mode 100644
+index 0000000..7f392c3
+--- /dev/null
++++ b/src/status.py
+@@ -0,0 +1,6 @@
++STATUS = {
++    500: 'Internal Server Error',
++    501: 'Not Implemented',
++}
++NOT_IMPLEMENTED = (501, 'Not Implemented',
++                   'Server does not support this operation')

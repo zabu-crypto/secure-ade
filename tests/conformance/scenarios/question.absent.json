@@ -1,0 +1,19 @@
+{
+  "id": "question.absent",
+  "about": "A runtime with no way to ask the user (no `questions` value, §2.1): the session offers no question tool, the app's `ask_user` included (§9.2, §3.6).",
+  "needs": {
+    "questions_none": true
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "no_question_tool",
+    "turn_completed"
+  ]
+}

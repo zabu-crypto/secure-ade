@@ -1,0 +1,7 @@
+[
+ {
+  "path": "tests/math.test.js",
+  "line": 5,
+  "rule": "test.assert_removed"
+ }
+]

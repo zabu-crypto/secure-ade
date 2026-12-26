@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/Calc.cs",
+  "line": 5,
+  "rule": "stub.cs_not_implemented"
+ }
+]

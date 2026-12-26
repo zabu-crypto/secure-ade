@@ -1,0 +1,19 @@
+{
+  "id": "controls.fast",
+  "about": "set_fast on, then off, each followed by a user message: the request after on carries fast mode in the runtime's form (the profile's controls.fast), the one after off does not (§9.2).",
+  "needs": {
+    "offers": "fast"
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "fast_on_off",
+    "turn_completed"
+  ]
+}

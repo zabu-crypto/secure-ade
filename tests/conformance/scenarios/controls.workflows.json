@@ -1,0 +1,19 @@
+{
+  "id": "controls.workflows",
+  "about": "A session started with workflows on, then set_workflows off and on again, each followed by a user message: the runtime's workflow mode shows at the start, is gone after off and back after on (the profile's controls.workflows) (§9.2).",
+  "needs": {
+    "offers": "ultracode"
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "workflows_on_off",
+    "turn_completed"
+  ]
+}

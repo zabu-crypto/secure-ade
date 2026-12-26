@@ -1,0 +1,45 @@
+{
+  "id": "cwd.follows",
+  "about": "A command that changes folder, then a write with a relative path (§9.2, §3.4 `cwd`): the write's request carries the folder the runtime resolves the path against, so the file is where the request's `cwd` puts it; the command's call carries no key its map does not know, and a folder the runtime reports with it is the request's (OpenCode's `cwd`).",
+  "needs": {
+    "gated": "run_command"
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "run_command",
+          "facets": {
+            "command": "mkdir kit-sub; cd kit-sub"
+          }
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "class": "write",
+          "facets": {
+            "targets": [
+              {
+                "path": "kit-cwd.txt",
+                "content": "KIT-CWD\n"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "cwd_resolves",
+    "cwd_known",
+    "turn_completed"
+  ]
+}

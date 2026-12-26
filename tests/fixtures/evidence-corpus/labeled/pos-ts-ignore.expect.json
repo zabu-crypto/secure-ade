@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/a.ts",
+  "line": 2,
+  "rule": "suppress.strong"
+ }
+]

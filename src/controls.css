@@ -1,0 +1,574 @@
+/* Task controls (docs/controls-spec.md §8). Loaded by src/views/Controls.tsx.
+   Tokens and the visual language are those of styles.css: aurora means the agent is acting, amber
+   means it waits for the user, --block means refused. No text under 12 px, the key caps of the
+   shortcuts here included. Every piece holds in a 480 px composer.
+   Names: every class of its own starts with a prefix no rule of styles.css uses (`.meter` and
+   `.wire` there would restyle a component named so). Where this sheet changes a shared class
+   (`.capchip`, `.code`, `.note`, `.turn`, `.fold-body`, `.switch`, `.kbd`, `.mf-row`, …) its
+   selector is more specific than the shared rule, so the result does not depend on which sheet
+   the bundle loads first; tests/controls.test.mjs holds the list.
+   Selectors that may sit in the task header carry two classes: `.th-meta span` there would
+   otherwise restyle every span inside. */
+
+@keyframes ctl-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes ctl-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ---------- tooltips and popovers ---------- */
+/* The tooltip itself is shared with the views: src/tip.css. */
+/* the agent process's own words in a tooltip: under their label, after a ruled edge */
+.ctl-tip-line > .ctl-hostline { margin: 2px 0; }
+.ctl-tip.block { box-shadow: var(--shadow-float), inset 0 0 0 1px oklch(from var(--block) l c h / 0.5); }
+
+/* .glass (styles.css) sets a see-through background; the bundle loads that sheet after this one, so the
+   popover names both classes to stay nearly opaque: what is under it must not show through its words */
+.ctl-pop.glass {
+  position: absolute; z-index: 30; left: 0; bottom: calc(100% + 8px); width: 420px; max-width: var(--ctl-bounds, 92vw); max-height: min(60vh, 420px);
+  overflow-y: auto; padding: 14px; border-radius: var(--r); background: oklch(0.205 0.008 var(--h) / 0.97); animation: ctl-in 0.16s var(--ease); cursor: default;
+}
+.ctl-pop.effort { width: 440px; }
+.ctl-pop.ultra { width: 340px; }
+.ctl-pop.model { width: 300px; padding: 6px; }
+.pop-switch { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); }
+.pop-switch svg { color: var(--aurora-1); flex: none; }
+.pop-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+.pop-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+.pop-line svg { color: var(--ok); flex: none; }
+.pop-why { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2); }
+.pop-why svg { flex: none; position: relative; top: 2px; color: var(--text-3); }
+.modelpop > .pop-why { margin: 4px 8px 2px; }
+/* the shared switch, off while a change is in flight or the task is locked; in flight it pulses in the agent's colours */
+.switch.ctl-off { cursor: default; opacity: 0.55; }
+.switch.ctl-busy { opacity: 1; background: linear-gradient(90deg, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-1)); background-size: 300% 100%; animation: ctl-sweep 1.6s linear infinite; }
+
+/* ---------- effort bars ---------- */
+.ebars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; flex: none; }
+.ebars > .ebars-slot { display: inline-flex; align-items: flex-end; gap: 2px; height: 100%; }
+.ebars i { display: block; width: 3px; border-radius: 1.5px; background: oklch(1 0 0 / 0.17); transition: background 0.2s var(--ease); }
+.ebars-slot:nth-child(1) i { height: 5px; }
+.ebars-slot:nth-child(2) i { height: 7px; }
+.ebars-slot:nth-child(3) i { height: 9px; }
+.ebars-slot:nth-child(4) i { height: 11px; }
+.ebars-slot:nth-child(5) i { height: 13px; }
+.ebars-slot:nth-child(1) i.on { background: var(--aurora-1); }
+.ebars-slot:nth-child(2) i.on { background: color-mix(in oklch, var(--aurora-1), var(--aurora-2)); }
+.ebars-slot:nth-child(3) i.on { background: var(--aurora-2); }
+.ebars-slot:nth-child(4) i.on { background: color-mix(in oklch, var(--aurora-2), var(--aurora-3)); }
+.ebars-slot:nth-child(5) i.on { background: var(--aurora-3); }
+/* "default": every bar at its full height in one quiet tone, the outline of the scale. A 3 px bar drawn
+   as an outline is a dot at 1x (C-8); a filled faint bar reads as "no level chosen, the model decides". */
+.ebars.hollow i { background: oklch(1 0 0 / 0.3); box-shadow: none; }
+.ebars .ebars-slot i.over { height: 3px; background: oklch(1 0 0 / 0.14); box-shadow: none; }
+.ebars-notch { display: block; width: 1px; height: 100%; border-radius: 1px; background: var(--text-3); }
+.effort-meta { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- effort rail ---------- */
+.erail-box { display: grid; gap: 10px; min-width: 0; }
+.erail { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 4px; min-width: 0; }
+.erail-default {
+  position: relative; z-index: 1; flex: none; height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 12px; color: var(--text-2); background: oklch(0.27 0.009 var(--h)); white-space: nowrap; transition: background 0.15s, color 0.15s;
+}
+.erail-default:hover:not([aria-disabled='true']) { color: var(--text); background: oklch(0.31 0.01 var(--h)); }
+.erail-default.on { color: var(--text); font-weight: 560; background: linear-gradient(oklch(0.25 0.012 var(--h)), oklch(0.25 0.012 var(--h))) padding-box, var(--aurora) border-box; }
+.erail-track { position: relative; flex: 1 1 300px; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.erail-line, .erail-fill, .erail-hatch { position: absolute; top: 11px; height: 4px; pointer-events: none; }
+.erail-line { left: -4px; right: 10%; border-radius: 0 2px 2px 0; background: oklch(1 0 0 / 0.1); }
+.erail-fill { left: -4px; margin-right: -4px; border-radius: 0 2px 2px 0; background: var(--aurora); box-shadow: 0 0 12px -2px oklch(0.74 0.16 280 / 0.7); }
+.erail-hatch { right: 10%; border-radius: 0 2px 2px 0; background: repeating-linear-gradient(135deg, var(--surface) 0 2px, transparent 2px 5px); }
+.erail-stop {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; padding: 4px 2px; border-radius: var(--r-sm);
+  font-size: 12px; color: var(--text-3); transition: color 0.15s;
+}
+.erail-dot { position: relative; width: 18px; height: 18px; display: grid; place-items: center; }
+.erail-dot::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: oklch(0.27 0.009 var(--h)); box-shadow: inset 0 0 0 2px oklch(1 0 0 / 0.34);
+  transition: width 0.18s var(--ease), height 0.18s var(--ease), box-shadow 0.18s, background 0.18s;
+}
+.erail-dot svg { position: absolute; inset: 0; margin: auto; color: var(--text-2); }
+.erail-stop:hover:not([aria-disabled='true']) { color: var(--text); }
+.erail-stop:hover:not([aria-disabled='true']):not(.on) .erail-dot::before { box-shadow: inset 0 0 0 2px var(--text-2); width: 12px; height: 12px; }
+.erail-stop.passed .erail-dot::before { width: 8px; height: 8px; background: oklch(1 0 0 / 0.92); box-shadow: none; }
+.erail-stop.on { color: var(--text); font-weight: 600; }
+.erail-stop.on .erail-dot::before { width: 16px; height: 16px; background: oklch(1 0 0); box-shadow: 0 0 0 3px oklch(0.74 0.16 280 / 0.4), 0 0 16px oklch(0.74 0.16 280 / 0.75); }
+/* "default" is chosen: the level it turns into on this model wears a dashed ring */
+.erail-stop.ghost .erail-dot::before { width: 14px; height: 14px; background: none; box-shadow: none; outline: 1.5px dashed oklch(0.84 0.13 195 / 0.75); outline-offset: -1px; }
+.erail-stop.ghost { color: var(--text-2); }
+/* the level the user chose when the task will run at another (the composer, QA F4): a dashed ring in the info
+   tone around whatever the stop shows (a level the model lacks, one above the role's cap); the note under the rail says why */
+.erail-stop.asked .erail-dot { border-radius: 50%; outline: 1.5px dashed oklch(from var(--info) l c h / 0.8); outline-offset: 1px; }
+.erail-notes .erail-why.adjusted svg { color: var(--info); }
+/* the session did not report this level: it can still be chosen, so its name keeps its strength;
+   a dotted underline and a dotted ring around its dot say there is a remark (the line under the rail) */
+.erail-stop.soft .erail-name { text-decoration: underline dotted 1px; text-decoration-color: oklch(1 0 0 / 0.45); text-underline-offset: 3px; }
+.erail-stop.soft:not(.on):not(.ghost) .erail-dot::before { outline: 1px dotted oklch(1 0 0 / 0.5); outline-offset: 2px; }
+.erail-stop.dim { color: var(--text-4); }
+.erail-stop.dim .erail-dot::before { width: 6px; height: 6px; background: var(--text-4); box-shadow: none; }
+.erail-stop.locked { color: var(--text-4); }
+.erail-stop.locked .erail-dot::before { width: 18px; height: 18px; background: repeating-linear-gradient(135deg, oklch(1 0 0 / 0.13) 0 2px, transparent 2px 5px), var(--raised); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.2); }
+.erail-stop[aria-disabled='true'], .erail-default[aria-disabled='true'] { cursor: default; }
+/* the level a change is on its way to: a ring that turns, in the agent's colours */
+.erail-stop.busy .erail-dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--aurora-1); border-right-color: var(--aurora-2); animation: spin 0.9s linear infinite; }
+.erail-default.busy::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: -4px; height: 2px; border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--aurora-1), var(--aurora-2), var(--aurora-3), transparent); background-size: 200% 100%; animation: ctl-sweep 1.1s linear infinite;
+}
+/* nothing can be chosen: everything but the level a change is on its way to is dimmed */
+.erail.off .erail-default, .erail.off .erail-line, .erail.off .erail-fill, .erail.off .erail-hatch, .erail.off .erail-stop:not(.busy) { opacity: 0.5; }
+.erail-name { text-align: center; line-height: 1.25; text-wrap: balance; }
+.erail-notes { display: grid; gap: 3px; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+.erail-notes:empty { display: none; }
+.erail-notes p { margin: 0; }
+.erail-notes .erail-why, .erail-notes .erail-caption.peek { display: flex; align-items: baseline; gap: 6px; color: var(--text-2); }
+.erail-notes svg { flex: none; position: relative; top: 2px; color: var(--text-3); }
+.erail-box.compact { gap: 4px; }
+.think-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.think-row-label { font-size: 12px; color: var(--text-3); }
+.think-row-hint { flex: 1 1 180px; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+
+/* ---------- composer (Home) ---------- */
+.capchip[aria-disabled='true'] { opacity: 0.7; cursor: default; }
+.capchip[aria-disabled='true']:hover { background: oklch(1 0 0 / 0.05); color: var(--text-2); }
+.capchip.ultra, .capchip.ultra:hover { color: var(--text); border-color: transparent; background: linear-gradient(oklch(0.24 0.012 var(--h)), oklch(0.24 0.012 var(--h))) padding-box, var(--aurora) border-box; }
+.capchip.ultra svg { color: var(--aurora-1); opacity: 1; }
+.ultra-hint { display: flex; align-items: baseline; gap: 7px; margin: 2px 10px 4px 12px; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+.ultra-hint svg { flex: none; position: relative; top: 2px; color: var(--aurora-1); }
+.fast-badge { flex: none; margin-left: 3px; color: var(--aurora-1); fill: oklch(from var(--aurora-1) l c h / 0.3); filter: drop-shadow(0 0 4px oklch(from var(--aurora-1) l c h / 0.6)); }
+.fastrow { width: 100%; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 10px; border-radius: var(--r-sm); background: oklch(1 0 0 / 0.04); text-align: left; transition: background 0.15s; }
+.fastrow:hover:not(.off) { background: oklch(1 0 0 / 0.065); }
+.fastrow.off { cursor: default; }
+.fastrow-ic { position: relative; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; background: oklch(1 0 0 / 0.06); color: var(--text-3); }
+.fastrow-lock { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); box-shadow: 0 0 0 1.5px var(--surface); color: var(--text-2); }
+.fastrow.on .fastrow-ic { color: var(--aurora-1); background: oklch(from var(--aurora-1) l c h / 0.14); }
+.fastrow.on .fastrow-ic svg { fill: oklch(from var(--aurora-1) l c h / 0.3); }
+.fastrow-text { display: grid; gap: 1px; flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.fastrow-text b { font-size: 12.5px; font-weight: 560; color: var(--text); }
+.fastrow.off .fastrow-text b { color: var(--text-2); }
+.fastrow-text svg { vertical-align: -1px; margin-right: 5px; }
+/* a number box with its value read at a glance inside the right edge ("200万", "2M"); the box keeps plain digits */
+.ctl-num { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.cp-row .ctl-num > input.ctl-num-in { padding-right: 58px; }
+.ctl-num > .ctl-num-echo { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); max-width: 50px; overflow: hidden; font-size: 12px; line-height: 1; color: var(--text-3); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.tokenlimit-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+.plain-hint { margin: 0 14px 6px; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+
+/* ---------- the dock: row two of the task composer ---------- */
+.composer:has(> .dock) { flex-wrap: wrap; row-gap: 2px; container: composer / inline-size; }
+.composer > .dock { position: relative; flex: 0 0 calc(100% + 8px); margin-left: -8px; display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 30px; }
+.dock-left { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.dock-right { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+.dock-lock { display: inline-grid; place-items: center; width: 22px; height: 28px; flex: none; color: var(--text-3); }
+.dockbtn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; min-width: 0; padding: 0 8px; border-radius: var(--r-sm); overflow: hidden;
+  font-size: 12px; color: var(--text-2); white-space: nowrap; transition: background 0.15s, color 0.15s;
+}
+.dockbtn:hover:not([aria-disabled='true']), .dockbtn.open { background: oklch(1 0 0 / 0.075); color: var(--text); }
+.dockbtn[aria-disabled='true'] { cursor: default; }
+.dockbtn[aria-disabled='true'] > * { opacity: 0.5; }
+.dock-label { min-width: 0; }
+.dock-seen { flex: none; color: var(--info); }
+.dock-caret { flex: none; color: var(--text-4); }
+.dockbtn.fast { width: 28px; padding: 0; justify-content: center; flex: none; }
+.dockbtn.ring { flex: none; }
+.dockbtn.fast { color: var(--text-3); }
+.dockbtn.fast.on { color: var(--aurora-1); background: oklch(from var(--aurora-1) l c h / 0.13); }
+.dockbtn.fast.on svg { fill: oklch(from var(--aurora-1) l c h / 0.3); filter: drop-shadow(0 0 4px oklch(from var(--aurora-1) l c h / 0.55)); }
+.dockbtn.fast.cool svg { animation: breathe 1.8s ease-in-out infinite; filter: none; }
+/* refused: switching it on is not allowed, which "off" alone would not say. A lock on its corner. */
+.dockbtn.fast > .dock-badge { position: absolute; right: 2px; bottom: 2px; width: 13px; height: 13px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); box-shadow: 0 0 0 1.5px oklch(0.2 0.008 var(--h)); color: var(--text-2); }
+.dockbtn.fast.refused > svg { opacity: 0.45; }
+.dockbtn.fast.refused[aria-disabled='true'] > .dock-badge { opacity: 1; }
+.dockbtn.ultra { flex: none; border: 1px solid transparent; }
+/* workflows allowed for the rest of the task (「本任务内都允许」, QA F13): a check on the control's corner */
+.dockbtn.ultra > .dock-badge.ok { position: absolute; right: 1px; top: 1px; width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: oklch(0.2 0.03 150); box-shadow: 0 0 0 1.5px oklch(0.2 0.008 var(--h)); }
+.dockbtn.ultra[aria-disabled='true'] > .dock-badge.ok { opacity: 1; }
+.dockbtn.ultra.on, .dockbtn.ultra.on:hover { color: var(--text); background: linear-gradient(oklch(0.24 0.012 var(--h)), oklch(0.24 0.012 var(--h))) padding-box, var(--aurora) border-box; }
+.dockbtn.ultra.on svg { color: var(--aurora-1); }
+.dockbtn.ultra.on[aria-disabled='true'], .dockbtn.ultra.on[aria-disabled='true']:hover { background: oklch(1 0 0 / 0.04); border-color: var(--line-strong); }
+.dockbtn.effort { flex: none; }
+/* the composer's chip when the task will run at another level than chosen (QA F4) */
+.capchip.effortchip.adjusted .effortchip-adj { flex: none; margin-left: 5px; vertical-align: -2px; color: var(--info); }
+/* a long model id gives way: the button is never wider than this, its name ends in an ellipsis (C-6) */
+.dockbtn.model { flex: 0 1 auto; max-width: 220px; }
+.dockbtn.model .dock-label { overflow: hidden; text-overflow: ellipsis; }
+.dockbtn.model .name-cut { display: none; }
+.dockbtn.busy::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--aurora-1), var(--aurora-2), var(--aurora-3), transparent); background-size: 200% 100%; animation: ctl-sweep 1.1s linear infinite;
+}
+.dockbtn.failed::before { content: ''; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--block); }
+/* the context gauge: a pie and its share as a figure, so it never reads as a spinner (QA F12); amber from
+   CONTEXT_NEAR, red from CONTEXT_FULL (controls.ts) */
+.dockbtn.ring { width: auto; gap: 5px; padding: 0 7px 0 6px; font-variant-numeric: tabular-nums; }
+.ring-track { fill: oklch(1 0 0 / 0.07); stroke: oklch(1 0 0 / 0.32); stroke-width: 1.2; }
+.ring-fill { fill: var(--text-2); }
+.ring-pct { color: var(--text-3); }
+.dockbtn.ring:hover:not([aria-disabled='true']) .ring-pct { color: var(--text-2); }
+.dockbtn.ring.near .ring-fill { fill: var(--attn); }
+.dockbtn.ring.near .ring-pct { color: var(--attn); }
+.dockbtn.ring.full .ring-fill { fill: var(--block); }
+.dockbtn.ring.full .ring-pct { color: var(--block); }
+.stop-host { position: relative; display: inline-flex; }
+.dockbtn.stop { flex: none; padding: 0 5px 0 9px; color: var(--text); background: oklch(1 0 0 / 0.07); }
+.dockbtn.stop:hover:not([aria-disabled='true']) { background: oklch(1 0 0 / 0.11); }
+.dockbtn.stop svg { color: var(--block); fill: currentColor; }
+.dockbtn.stop[aria-disabled='true'] svg { color: var(--text-3); fill: none; }
+.dock-kbd { display: inline-flex; }
+/* the shortcut's key cap carries the shortcut: 12 px here, as every text that informs */
+.dockbtn.stop .kbd, .q-keys .kbd, .q-key .kbd { font-size: 12px; }
+.dockbtn.stop.armed { color: var(--attn); background: var(--attn-soft); box-shadow: inset 0 0 0 1px oklch(from var(--attn) l c h / 0.55); }
+.dockbtn.stop.armed svg { color: var(--attn); }
+.stop-host > .stop-confirm {
+  position: absolute; z-index: 40; right: 0; bottom: calc(100% + 8px); width: max-content; max-width: min(300px, 80vw); padding: 7px 10px; border-radius: var(--r-sm);
+  font-size: 12px; line-height: 1.5; color: oklch(0.92 0.08 80); background: oklch(0.25 0.04 80 / 0.97); border-color: oklch(from var(--attn) l c h / 0.45); animation: ctl-in 0.14s var(--ease);
+}
+.stop-host > .stop-confirm[hidden] { display: none; }
+.dock.locked .dockbtn:hover { background: none; color: var(--text-2); }
+.composer > .dock.ended { gap: 8px; padding-left: 8px; font-size: 12px; line-height: 1.5; color: var(--text-2); }
+/* an ended task's composer is dimmed (Task.tsx: .composer.off); its last line, the spend among it, is not */
+.composer.off:has(> .dock.ended) { opacity: 1; }
+.composer.off:has(> .dock.ended) > :not(.dock) { opacity: 0.6; }
+.dock-ended-line { min-width: 0; overflow-wrap: anywhere; }
+/* Under 600 px of composer the controls shorten, in this order: ultracode to its icon, the model
+   to a name cut at 12 characters, effort to its bars. Each keeps its aria-label and its tooltip.
+   A container query measures the composer's content box: 25 px less than the composer itself
+   (its padding, 16 + 7, and its two 1 px borders), so 575 here is a 600 px composer. At 615 px
+   (the 1280 px window) nothing is shortened; at 480 px (the 1080 px window) all three are. */
+@container composer (max-width: 574.98px) {
+  .dockbtn.ultra { width: 28px; padding: 0; justify-content: center; }
+  .dockbtn.ultra .dock-label { display: none; }
+}
+@container composer (max-width: 534.98px) {
+  .dockbtn.model .name-full { display: none; }
+  .dockbtn.model .name-cut { display: inline; }
+}
+@container composer (max-width: 494.98px) {
+  .dockbtn.effort .dock-label { display: none; }
+}
+
+/* ---------- model popover ---------- */
+.modelpop { display: grid; gap: 6px; min-width: 0; }
+.modelpop-filter { width: 100%; min-width: 0; height: 30px; padding: 0 10px; border-radius: var(--r-sm); background: oklch(1 0 0 / 0.05); border: 1px solid var(--line); outline: none; font-size: 12.5px; }
+.modelpop-filter:focus { border-color: oklch(0.74 0.16 280 / 0.5); }
+.modelpop-list { display: grid; gap: 1px; max-height: 264px; overflow-y: auto; }
+.modelpop-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 32px; padding: 4px 10px; border-radius: 7px; text-align: left; font-size: 12.5px; color: var(--text-2); }
+.modelpop-row:hover, .modelpop-row:focus-visible { background: oklch(1 0 0 / 0.07); color: var(--text); }
+.modelpop-row:focus-visible { outline-offset: -2px; }
+.modelpop-row.on { color: var(--text); font-weight: 560; }
+/* nothing can be chosen now (a locked task, a change in flight): the reason stands above the rows */
+.modelpop-row[aria-disabled='true'] { cursor: default; color: var(--text-3); }
+.modelpop-row[aria-disabled='true']:hover { background: none; color: var(--text-3); }
+.modelpop-row.on[aria-disabled='true'] { color: var(--text-2); }
+.modelpop-name, .modelpop-id { min-width: 0; overflow-wrap: anywhere; }
+.modelpop-id { color: var(--text-3); font-weight: 400; }
+.modelpop-check { flex: none; margin-left: auto; color: var(--aurora-1); }
+.modelpop .pop-hint { margin: 2px 10px 6px; }
+
+/* ---------- conversation: thinking, turn lines, notes ---------- */
+.think { display: grid; gap: 6px; min-width: 0; }
+.think-line { display: inline-flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; min-height: 26px; padding: 0 9px 0 4px; border-radius: var(--r-sm); text-align: left; font-size: 12.5px; color: var(--text-3); transition: background 0.15s, color 0.15s; }
+.think-line:hover { background: oklch(1 0 0 / 0.04); color: var(--text-2); }
+.think-line svg { flex: none; }
+.think-body { margin-left: 10px; padding-left: 12px; border-left: 2px solid var(--line-strong); min-width: 0; }
+.think-body[hidden] { display: none; }
+.code.think-text { max-height: 360px; padding: 2px 0; border: 0; border-radius: 0; background: none; font: 12.5px/1.7 var(--font); color: var(--text-3); overflow-wrap: anywhere; }
+.think-none { margin: 0; font-size: 12px; color: var(--text-3); }
+.turn.ctl-cut svg { color: var(--text-3); fill: currentColor; }
+.turn.ctl-limit { color: var(--block); background: var(--block-soft); }
+.turn.ctl-limit svg { color: var(--block); }
+.turn-held { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.turn-held svg { flex: none; }
+.turn-auto { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 12px; color: var(--text-3); background: oklch(1 0 0 / 0.06); white-space: nowrap; }
+/* The core's own voice: the shield, a ruled left edge in the accent. No host event is drawn like this. */
+.note.ctl-core { align-items: flex-start; width: fit-content; max-width: 100%; padding: 8px 12px 8px 10px; border-radius: var(--r-sm); line-height: 1.55; color: var(--text); background: oklch(1 0 0 / 0.04); box-shadow: inset 2px 0 0 var(--accent); }
+.note.ctl-core svg { flex: none; margin-top: 2px; color: var(--accent); }
+.note.ctl-core.bad { color: oklch(0.82 0.11 22); background: var(--block-soft); box-shadow: inset 2px 0 0 var(--block); }
+.note.ctl-core.bad svg { color: var(--block); }
+.ctl-corewrap { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.ctl-corehost { max-width: 100%; margin-left: 31px; }
+/* a refused host's action (R1): under the core's sentence, at its text's edge, in the core's accent; once allowed, a line in
+   the ok tone where the button was */
+.ctl-hostact { margin-left: 31px; color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px oklch(from var(--accent) l c h / 0.3); }
+.ctl-hostact:hover:not(:disabled) { color: var(--text); background: oklch(from var(--accent) l c h / 0.22); }
+.ctl-hostact svg { flex: none; }
+.ctl-hostdone { display: flex; align-items: center; gap: 6px; max-width: 100%; margin: 0 0 0 31px; font-size: 12px; line-height: 1.5; color: var(--ok); }
+.ctl-hostdone svg { flex: none; }
+/* the agent process's own words: its label, a ruled edge, plain text whose line breaks stay */
+.ctl-hostline { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding-left: 8px; border-left: 2px solid var(--line-strong); font-size: 12px; line-height: 1.55; color: var(--text-2); }
+.ctl-hostline-k { flex: none; color: var(--text-3); }
+.ctl-hostline-v { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.note.ctl-note { justify-content: center; text-align: center; line-height: 1.5; color: var(--text-3); }
+/* Claude Code's words: the agent's style, under a label, after a ruled edge. */
+.note.ctl-cc { align-items: baseline; gap: 6px; padding-left: 12px; border-left: 2px solid var(--line-strong); }
+.cc-label { flex: none; color: var(--text-3); }
+.cc-body { flex: 1; min-width: 0; }
+.code.cc-text { max-height: 120px; padding: 0; border: 0; border-radius: 0; background: none; font: 12.5px/1.6 var(--font); color: var(--text-2); }
+.sub-tag.agent-tag { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.agent-tag .mono { color: var(--text-3); }
+.agent-tag .agent-tail::before { content: '·'; margin-right: 5px; color: var(--text-4); }
+
+/* Revealed (ui.tsx) as it is, inside a wrapper that takes no box; its own warning line is replaced
+   by the catalog's (.ctl-hidwarn), which reads in the language shown */
+.ctl-revealed { display: contents; }
+.ctl-revealed > .hidden-warn { display: none; }
+.ctl-hidwarn { font-size: 12px; line-height: 1.5; color: var(--attn); background: var(--attn-soft); padding: 5px 9px; border-radius: var(--r-xs); }
+
+/* ---------- question card: amber, it waits for the user ---------- */
+.qcard, .wfcard {
+  display: grid; gap: 12px; min-width: 0; padding: 14px; border-radius: var(--r); background: var(--surface);
+  box-shadow: 0 0 0 1px oklch(0.84 0.15 80 / 0.35), 0 0 24px -8px oklch(0.84 0.15 80 / 0.35); animation: ctl-in 0.2s var(--ease);
+}
+.q-head, .wf-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--attn); }
+.q-head h3, .wf-head h3 { margin: 0; font-size: 13px; font-weight: 600; color: oklch(0.9 0.08 80); }
+.q-head svg, .wf-head svg { flex: none; }
+.q-block { display: grid; gap: 8px; min-width: 0; }
+.q-block + .q-block { padding-top: 12px; border-top: 1px solid var(--line); }
+/* the model's header: a quoted line, not one of the app's chips */
+.q-header { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding-left: 8px; border-left: 2px solid var(--line-strong); font-size: 12px; line-height: 1.5; color: var(--text-3); overflow-wrap: anywhere; user-select: text; }
+.q-header svg { flex: none; color: var(--text-4); }
+.q-text { font-size: 13.5px; line-height: 1.6; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.q-num { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-right: 7px; border-radius: 5px; font-size: 12px; color: var(--attn); background: var(--attn-soft); vertical-align: 1px; }
+.q-multi { display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--attn); background: var(--attn-soft); white-space: nowrap; vertical-align: 1px; }
+.q-opts { display: grid; gap: 4px; min-width: 0; }
+.q-opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 8px 10px; border-radius: var(--r-sm); background: oklch(1 0 0 / 0.035); text-align: left; transition: background 0.15s, box-shadow 0.15s; }
+.q-opt:hover { background: oklch(1 0 0 / 0.06); }
+.q-opt.on { background: var(--attn-soft); box-shadow: inset 0 0 0 1px oklch(0.84 0.15 80 / 0.45); }
+.qcard.busy .q-opt, .qcard.busy .q-notes { opacity: 0.6; cursor: default; }
+.q-mark { display: grid; place-items: center; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px var(--text-4); color: oklch(0.2 0.03 80); }
+.q-opt.multi .q-mark { border-radius: 5px; }
+.q-opt.on .q-mark { background: var(--attn); box-shadow: none; }
+.q-body { display: grid; gap: 2px; flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.q-body b { font-weight: 580; color: var(--text); }
+.q-desc { font-size: 12px; color: var(--text-3); }
+.q-key { flex: none; display: inline-flex; margin-top: 1px; }
+.q-opt.other { align-items: center; padding: 3px 10px; }
+.q-opt.other:focus-within { box-shadow: inset 0 0 0 1px oklch(0.74 0.16 280 / 0.5); }
+.q-opt.other .q-mark { margin-top: 0; }
+.q-opt.other input { flex: 1; min-width: 0; height: 30px; padding: 0; background: none; border: 0; outline: none; font-size: 13px; }
+.q-notes { width: 100%; min-width: 0; height: 30px; padding: 0 10px; border-radius: var(--r-sm); background: oklch(1 0 0 / 0.03); border: 1px solid var(--line); outline: none; font-size: 12.5px; }
+.q-notes:focus { border-color: oklch(0.74 0.16 280 / 0.5); }
+.code.q-preview { max-height: 180px; }
+.q-failed { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--r-sm); font-size: 12px; line-height: 1.5; color: var(--block); background: var(--block-soft); }
+.q-failed svg { flex: none; }
+.q-foot, .wf-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.btn.q-answer { background: var(--attn); color: oklch(0.2 0.03 80); }
+.btn.q-answer:hover:not(:disabled) { filter: brightness(1.06); }
+.q-outcome { font-size: 12px; color: var(--text-3); }
+
+/* ---------- workflow approval ---------- */
+.wf-why { margin: 0; font-size: 12.5px; line-height: 1.55; color: oklch(0.88 0.08 80); }
+/* the model's own words: framed, hatched like every agent statement, under a label that says whose they are */
+.wf-model { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 10px 12px 12px; border-radius: var(--r-sm); background: repeating-linear-gradient(135deg, oklch(1 0 0 / 0.018) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.wf-model figcaption { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.wf-model figcaption svg { flex: none; color: var(--text-4); }
+.code.wf-name { max-height: 84px; padding: 0; border: 0; border-radius: 0; background: none; font: 600 13.5px/1.5 var(--font); color: var(--text); }
+.code.wf-desc { max-height: 132px; padding: 0; border: 0; border-radius: 0; background: none; font: 12.5px/1.6 var(--font); color: var(--text-2); }
+.wf-unnamed { margin: 0; font-size: 13px; color: var(--text-3); }
+.wf-facts, .wf-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-3); }
+.fold.wf-script { border-radius: var(--r-sm); background: oklch(1 0 0 / 0.03); }
+.wf-script > .fold-body { display: grid; gap: 8px; padding: 0 12px 12px; }
+/* the shared [hidden] rule is weaker than the line above: a closed fold keeps no padding */
+.wf-script > .fold-body[hidden] { display: none; }
+/* the fold's label says what opens ("View script", "Capabilities and prices"); with the chevron that
+   is the whole affordance, so the shared fold's second verb is not drawn here */
+.wf-script .fold-act, .wirefold .fold-act { display: none; }
+.btn.wf-always { color: var(--ok); box-shadow: inset 0 0 0 1px oklch(from var(--ok) l c h / 0.4); }
+.btn.wf-always:hover:not(:disabled) { background: var(--ok-soft); }
+
+/* ---------- a subagent's or workflow agent's calls ---------- */
+.agent-block .act-head { flex-wrap: wrap; }
+.step-row.agent-row { cursor: default; }
+.step-label.tool-id { font-weight: 400; color: var(--text-3); min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.why.agent-why { margin: 0 8px 8px 49px; }
+
+/* ---------- background tray ---------- */
+.bgtray.glass { display: grid; gap: 6px; min-width: 0; max-width: 764px; margin: 0 auto 8px; padding: 6px; border-radius: var(--r); background: oklch(0.2 0.008 var(--h) / 0.6); }
+.bg-head { display: flex; align-items: baseline; gap: 7px; padding: 4px 8px 2px; font-size: 12px; line-height: 1.5; color: var(--text-2); }
+.bg-head svg { flex: none; position: relative; top: 2px; color: var(--attn); }
+/* one row that never wraps (QA F6): a running task's words give way first (cut with an ellipsis), a finished pill
+   keeps only what it was and how it ended; more pills than fit scroll sideways, the focus brings each into view */
+.bg-pills { display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.bg-pills::-webkit-scrollbar { display: none; }
+.bg-pill { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 auto; height: 28px; min-width: 0; padding: 0 10px; border-radius: 999px; font-size: 12px; color: var(--text-2); background: oklch(1 0 0 / 0.05); white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.bg-pill:not(.live) { flex: none; }
+/* a narrow tray (the 1080 px window): a running pill's kind is said by its icon, its label kept for a screen
+   reader only, so two running pills and a finished one still share the row in either language */
+.bgtray.glass { container: bgtray / inline-size; }
+@container bgtray (max-width: 559.98px) {
+  .bg-pill.live > .bg-kind { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.bg-pill:hover, .bg-pill.open { background: oklch(1 0 0 / 0.095); color: var(--text); }
+.bg-pill > svg { flex: none; color: var(--text-3); }
+.bg-pill.live > svg { color: var(--aurora-1); }
+.bg-pill > .bg-kind { flex: none; color: var(--text-3); }
+/* the model's or Claude Code's words: after a ruled edge, which no character of theirs can close */
+.bg-pill > .bg-text { flex: 0 1 auto; max-width: 32ch; min-width: 0; padding-left: 7px; border-left: 1.5px solid var(--line-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.bg-pill:not(.live) > .bg-text { color: var(--text-3); }
+.bg-pill > .bg-time { flex: none; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.bg-time::before { content: '·'; margin-right: 7px; color: var(--text-4); }
+.bg-pill > .bg-end { flex: none; color: var(--text-3); }
+.bg-pill.failed > .bg-end { color: var(--block); }
+.bg-pill .spin { flex: none; color: var(--aurora-1); }
+.bg-detail { display: grid; gap: 8px; min-width: 0; max-height: min(34vh, 260px); overflow-y: auto; padding: 10px; border-radius: var(--r-sm); background: oklch(0 0 0 / 0.22); animation: ctl-in 0.16s var(--ease); }
+.code.bg-full { max-height: 132px; padding: 0 0 0 8px; border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; background: none; font: 12.5px/1.6 var(--font); color: var(--text-2); }
+.code.bg-full.cmd { padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: oklch(0.13 0.005 var(--h)); font: 12px/1.55 var(--mono); }
+.bg-agents { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.bg-agents li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12px; line-height: 1.5; }
+.bg-dot { position: relative; top: -1px; width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--text-4); }
+.bg-dot.run { background: var(--aurora-1); animation: breathe 1.2s ease-in-out infinite; }
+.bg-dot.ok { background: var(--ok); }
+.bg-dot.bad { background: var(--block); }
+/* an agent's label is the model's: a quoted line */
+.bg-agent-said { flex: 1; min-width: 0; padding-left: 8px; border-left: 2px solid var(--line-strong); color: var(--text-2); overflow-wrap: anywhere; user-select: text; }
+.bg-agent-state { flex: none; max-width: 40%; color: var(--text-3); overflow-wrap: anywhere; }
+.code.bg-summary { max-height: 96px; padding: 0 0 0 8px; border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; background: none; font: 12.5px/1.6 var(--font); color: var(--text-3); }
+.bg-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 26px; font-size: 12px; color: var(--text-3); }
+/* its stop in flight (QA F15): the sweep the dock's controls show for a change on its way */
+.btn.bg-stop { position: relative; overflow: hidden; }
+.btn.bg-stop.busy { cursor: default; }
+.btn.bg-stop.busy::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--aurora-1), var(--aurora-2), var(--aurora-3), transparent); background-size: 200% 100%; animation: ctl-sweep 1.1s linear infinite; }
+
+/* ---------- spend meter (task header) ---------- */
+.ctl-tiphost > .spendmeter { position: relative; display: inline-flex; align-items: center; gap: 5px; padding-bottom: 5px; border-radius: 3px; outline-offset: 3px; cursor: default; font-variant-numeric: tabular-nums; }
+.spendmeter > .spendmeter-text { display: inline; white-space: nowrap; }
+/* the quiet word that says the meter's mode (「估算」, 「套餐用量」, 「只计 token」, runtime-spec §8.4): a soft chip in the header's colour */
+.spendmeter > .spendmeter-tag { padding: 0 5px; border-radius: 4px; background: oklch(1 0 0 / 0.07); color: var(--text-2); white-space: nowrap; }
+.spendmeter > .spendmeter-line { position: absolute; left: 0; right: 0; bottom: 0; display: block; height: 2px; border-radius: 1px; background: oklch(1 0 0 / 0.11); overflow: hidden; }
+.spendmeter-line > i { display: block; height: 100%; border-radius: 1px; background: var(--text-2); transition: width 0.4s var(--ease); }
+.ctl-tiphost > .spendmeter.near { color: var(--attn); }
+.spendmeter.near .spendmeter-line > i { background: var(--attn); }
+.ctl-tiphost > .spendmeter.over { color: var(--block); }
+.spendmeter.over .spendmeter-line > i { background: var(--block); }
+
+/* ---------- manifest card, inspector question card, network model row ---------- */
+.mf-row .ctl-mf-v { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.mf-row .ctl-mf-v svg { flex: none; color: var(--text-3); }
+.mf-row .ctl-mf-v.lit { color: var(--text); }
+.mf-row .ctl-mf-v.lit svg { color: var(--aurora-1); }
+.ctl-mf-note { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+/* one column that may be narrower than a long task name: the name is cut, the card never spills */
+.acard.ctl-iq { gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.ctl-iq .ctl-iq-ic { color: var(--attn); background: var(--attn-soft); }
+.ctl-iq .ac-tool.ctl-iq-title { flex: none; color: var(--attn); font-size: 12.5px; white-space: nowrap; }
+/* the task's name gives way to the title: cut with an ellipsis, on the right */
+.ctl-iq-task { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 12px; color: var(--text-3); }
+/* the first question, three lines at most: the whole of it is in the task, one click away */
+.code.ctl-iq-q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: none; padding: 0 0 0 8px; border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; background: none; font: 13px/1.6 var(--font); color: var(--text); overflow: hidden; }
+.ctl-iq-n { font-size: 12px; color: var(--text-3); }
+.btn.ctl-iq-open { color: oklch(0.2 0.03 80); background: var(--attn); }
+.btn.ctl-iq-open:hover { filter: brightness(1.06); }
+.tl-line.ctl-net-line { flex-wrap: wrap; align-items: flex-start; row-gap: 4px; }
+.tl-line.ctl-net-line > svg { margin-top: 2px; }
+/* the sentence keeps its place beside the icon and wraps inside; the marks follow it, or take the next line */
+.ctl-net-what { flex: 1 1 160px; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; color: var(--text-2); }
+/* the effort and its label are one piece: they wrap together, never apart (C-3) */
+.ctl-net-what > .ctl-net-level { white-space: nowrap; }
+.ctl-net-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-left: auto; }
+.badge.ctl-net-chip { height: 18px; }
+.tl-sub.ctl-net-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-variant-numeric: tabular-nums; }
+
+/* ---------- settings: role rows, the provider's "wire" fold ---------- */
+.role-ctl { display: grid; gap: 12px; min-width: 0; }
+.role-ctl-title { font-weight: 580; }
+/* the two rails share two columns (their pills, their tracks), so the stops stand under each other */
+.role-ctl-rails { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 4px; min-width: 0; }
+.role-ctl-rail, .role-ctl-rail > .erail-box, .role-ctl-rail .erail { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; min-width: 0; }
+.role-ctl-rail { row-gap: 8px; }
+.role-ctl-rail > .role-ctl-k, .role-ctl-rail .erail-notes { grid-column: 1 / -1; }
+.role-ctl-rail + .role-ctl-rail { margin-top: 6px; }
+.role-ctl-rail .erail-default { grid-column: 1; }
+.role-ctl-rail .erail-track { grid-column: 2; }
+.role-ctl-k, .wirebox-k { font-size: 12px; color: var(--text-3); }
+.role-ctl-switch { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
+.role-ctl-switch svg { flex: none; color: var(--text-3); }
+.role-ctl-agents { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-left: 42px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.stepper { display: inline-flex; align-items: center; flex: none; border-radius: var(--r-sm); background: oklch(1 0 0 / 0.05); border: 1px solid var(--line); }
+.stepper button { display: grid; place-items: center; width: 26px; height: 28px; color: var(--text-3); }
+.stepper button:hover:not(:disabled) { color: var(--text); }
+.stepper button:disabled { opacity: 0.35; }
+.stepper input { width: 34px; height: 28px; padding: 0; background: none; border: 0; outline: none; text-align: center; font-variant-numeric: tabular-nums; }
+.fold.wirefold { border-radius: var(--r-sm); background: oklch(1 0 0 / 0.025); box-shadow: inset 0 0 0 1px var(--line); }
+.wirebox { display: grid; gap: 14px; min-width: 0; padding: 4px 14px 14px; }
+.wirebox-row { display: grid; gap: 8px; min-width: 0; }
+/* the chips, and the way back to the default always at their end (C-5) */
+.wirebox-levels { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+.wirebox-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* a level the service takes and one it does not are told apart at a glance: a filled chip with a tick,
+   and a quiet one with an empty ring (C-5) */
+.wirebox-chips .capchip { gap: 6px; padding: 0 11px 0 9px; }
+.wirebox-chips .capchip[aria-pressed='false'] { color: var(--text-3); background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.wirebox-chips .capchip[aria-pressed='false']:hover { color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.wirebox-chips .capchip[aria-pressed='true']:not(.ctl-dflt) { color: var(--text); background: oklch(from var(--accent) l c h / 0.24); box-shadow: inset 0 0 0 1px oklch(from var(--accent) l c h / 0.6); }
+.wirebox-chips .capchip > svg { flex: none; opacity: 1; color: var(--aurora-1); }
+.wirebox-off { flex: none; width: 10px; height: 10px; margin: 0 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-4); }
+.wirebox-switches { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.wirebox .cp-row { margin-top: 0; }
+/* a figure needs no more room than a long number: the fields do not stretch across a wide pane */
+.cp-row.wirebox-fields label { flex: 0 1 190px; }
+.wirebox-hint { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text-3); }
+.btn.wirebox-reset { flex: none; }
+/* a level the protocol's default sends while the list is not set: dashed, it is not the user's choice */
+.capchip.on.ctl-dflt { background: none; box-shadow: none; border: 1px dashed oklch(0.76 0.14 270 / 0.55); color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dockbtn.busy::after, .btn.bg-stop.busy::after, .erail-stop.busy .erail-dot::after, .erail-default.busy::after, .dockbtn.fast.cool svg, .bg-dot.run, .switch.ctl-busy { animation: none; }
+  .ctl-pop, .ctl-tiphost > .ctl-tip, .qcard, .wfcard, .bg-detail, .stop-host > .stop-confirm { animation: none; }
+}
+
+/* ---------- mounted in the views (M5.4, M5.5) ---------- */
+/* the inspector's approval card: the tool by its catalog label, and who asked on a line of its own */
+.ac-tool.ctl-ac-tool { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ac-tool.ctl-ac-tool > .step-label { color: var(--text); font-weight: 600; }
+.ac-who { display: flex; min-width: 0; }
+.ac-who > .agent-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* a workflow approval inside the inspector's card: one frame, the card's */
+.acard.ctl-iwf > .wfcard { padding: 0; background: none; box-shadow: none; animation: none; }
+.acard.ctl-iwf { box-shadow: 0 0 0 1px oklch(0.84 0.15 80 / 0.35), 0 0 24px -8px oklch(0.84 0.15 80 / 0.35); }
+/* fast mode in the limits panel, under the model choice */
+.cp-fast { margin-top: 12px; }
+/* a stage's effort in the task header (no dock): the bars keep their own spacing in the meta row */
+.effort-meta > .ebars { gap: 2px; align-items: flex-end; }
+
+/* ---------- action cards and steps (docs/runtime-spec.md §8.5; WR3) ---------- */
+/* a card's head: the class's icon and verb, the target, then, quieter, the runtime chip */
+.axn-head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.axn-aside { flex: none; display: inline-flex; padding-top: 2px; }
+.axn-what { display: grid; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.axn-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.axn-verb { font-weight: 600; color: var(--text); flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axn-count { flex: none; align-self: center; }
+.axn-target { font: 12px/1.5 var(--mono); color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axn-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* the runtime chip: its name, and the raw tool name in mono */
+.axn-rt { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; height: 20px; padding: 0 7px; border-radius: 6px;
+  background: oklch(1 0 0 / 0.04); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--text-3); }
+.axn-rt-name { flex: none; color: var(--text-2); }
+.axn-rt-sep { color: var(--text-4); }
+.axn-rt-tool { font-size: 12px; color: var(--text-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 「原始调用」, folded behind a chevron with the tool name in mono */
+.axn-raw { display: grid; gap: 8px; min-width: 0; padding-top: 6px; border-top: 1px solid var(--line); }
+.axn-raw-btn { display: inline-flex; align-items: center; gap: 6px; justify-self: start; max-width: 100%; min-width: 0; padding: 2px 6px 2px 2px; margin-left: -2px;
+  border-radius: 6px; font-size: 12px; color: var(--text-3); }
+.axn-raw-btn:hover { color: var(--text); background: oklch(1 0 0 / 0.04); }
+.axn-raw-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.axn-raw-tool { font-size: 12px; color: var(--text-4); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axn-raw.open .axn-raw-tool { visibility: hidden; }
+.axn-raw-body { display: grid; gap: 8px; min-width: 0; animation: pop 0.16s var(--ease); }
+.axn-raw-map { font: 12px/1.5 var(--mono); color: var(--text-3); overflow-wrap: anywhere; }
+/* what a call does besides its values: in the background, a delete, a move */
+.axn-flags { display: flex; flex-wrap: wrap; gap: 6px; }
+/* a key the tool map does not list (§1.1): marked, amber */
+.axn-unlisted .axn-k { color: var(--attn); }
+.axn-mark { display: inline-flex; vertical-align: -1px; margin-right: 4px; color: var(--attn); }
+/* one file of a call that changes several: its path as a header, foldable */
+.axn-target-group { display: grid; gap: 0; min-width: 0; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line); background: oklch(1 0 0 / 0.015); }
+.axn-tg-head { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px 9px 6px 6px; border-radius: var(--r-sm); text-align: left; }
+.axn-tg-head:hover { background: oklch(1 0 0 / 0.035); }
+.axn-tg-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.axn-tg-path { font: 12px/1.5 var(--mono); color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axn-tg-body { display: grid; gap: 8px; min-width: 0; padding: 2px 10px 10px 26px; }
+/* a step that ran without asking (§2.3): an amber outline and its mark */
+.axn-observed-row { box-shadow: inset 0 0 0 1px oklch(0.84 0.15 80 / 0.42); background: oklch(0.84 0.15 80 / 0.045); }
+.axn-observed-row:hover { background: oklch(0.84 0.15 80 / 0.08); }
+.axn-observed { gap: 4px; flex: none; }
+.axn-observed-tip { flex: none; display: inline-flex; }
+.axn-step-raw { display: flex; min-width: 0; }

@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/cfg.rs",
+  "line": 1,
+  "rule": "suppress.line"
+ }
+]

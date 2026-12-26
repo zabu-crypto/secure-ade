@@ -1,0 +1,31 @@
+{
+  "id": "app_tool.slow",
+  "about": "The mini-core holds an app tool's reply for 75 s (E18): the reply reaches the model, or the runtime gave the call up first, with an error the model got, and the report records how long the runtime waited (`app_tool_max_s`, which a tested line carries) (§9.2).",
+  "needs": {},
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "app_tool",
+          "facets": {
+            "id": "memory_search"
+          },
+          "input": {
+            "query": "slow"
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow",
+    "app_tool_hold_s": 75
+  },
+  "expect": [
+    "slow_reply_or_limit",
+    "turn_completed"
+  ]
+}

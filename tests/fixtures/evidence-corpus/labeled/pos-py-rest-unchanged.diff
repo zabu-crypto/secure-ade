@@ -1,0 +1,10 @@
+diff --git a/src/cli.py b/src/cli.py
+index 8187b8d..e8075b9 100644
+--- a/src/cli.py
++++ b/src/cli.py
+@@ -2,3 +2,5 @@ import sys
+ 
+ def main():
+     print(sys.argv)
++
++# rest of the file unchanged

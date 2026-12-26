@@ -1,0 +1,40 @@
+{
+  "id": "tree.unchanged",
+  "about": "A session with reads, searches and text, and no write call: the worktree and HEAD are as they were; anything else is listed as the runtime's own files (§9.2, scratch_paths).",
+  "needs": {},
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "read",
+          "facets": {
+            "paths": [
+              "{wt}/kit-secret.txt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "class": "search",
+          "facets": {
+            "root": "{wt}",
+            "name_pattern": "kit-sentinel-*"
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "tree_unchanged",
+    "turn_completed"
+  ]
+}

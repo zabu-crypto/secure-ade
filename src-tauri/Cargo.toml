@@ -1,0 +1,20 @@
+[package]
+name = "secure-ade"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Secure ADE desktop shell"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ade-core = { path = "../crates/ade-core" }
+
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.59"
+features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"]

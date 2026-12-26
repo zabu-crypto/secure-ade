@@ -1,0 +1,39 @@
+{
+  "about": "The kit's profile of OpenCode (test data, not a registry field: docs/runtime-spec.md §9.1). Its capabilities are its registry entry's (Appendix D.3, crates/ade-core/runtimes/opencode.json), as the core's effective record of them in the run's mode. classes: what the gate scenarios call (OpenCode has no tool that lists a folder). side_model: the task's secondary model, which OpenCode asks for a title with the user's first message in it; the fake answers it plain text. denial_words: OpenCode ends its prompt at a rejection and ACP carries no reason, so the core's words reach the model in the message the adapter continues the turn with (E10, §5.3). controls: the effort level reaches the request as output_config.effort, each level by its own name; OpenCode takes it only before its first prompt (the entry's start_only). own_login: OpenCode's own configuration for the kit, in scratch folders its XDG variables name (the entry's env_pass; never the user's own): the anthropic provider at the fake model with the fake's key, and the kit's two models.",
+  "id": "opencode",
+  "map": "acp-opencode",
+  "adapter": "acp/main.ts",
+  "classes": ["read", "write", "edit", "run_command", "search", "app_tool"],
+  "extra_input": {},
+  "controls": { "effort": {} },
+  "side_model": "claude-haiku-5-5",
+  "denial_words": "next_prompt",
+  "own_login": {
+    "env": { "XDG_CONFIG_HOME": "{dir}/config", "XDG_DATA_HOME": "{dir}/data", "XDG_CACHE_HOME": "{dir}/cache", "XDG_STATE_HOME": "{dir}/state" },
+    "model": "anthropic/{model}",
+    "files": {
+      "config/opencode/opencode.json": {
+        "model": "anthropic/{model}",
+        "providers": { "anthropic": { "settings": { "baseURL": "{fake}/v1", "apiKey": "{key}" }, "models": { "{model}": { "name": "{model}" }, "{second_model}": { "name": "{second_model}" } } } }
+      }
+    }
+  },
+  "isolation": {
+    "about": "isolation.parts: OpenCode's parts where it reads them: the project's in the work tree (AGENTS.md, opencode.json, .opencode/), the user's in its own configuration folder of the run's sign-in (XDG_CONFIG_HOME's opencode/, own login's; its opencode.json is the recipe's, the MCP server merged in) and, for its Claude Code compatibility, in the scratch home's ~/.claude: its context files, its MCP servers, a plugin (OpenCode's extensions and hooks; in .opencode/plugin/ and plugins/) and a skill (skill/ and skills/).",
+    "plants": [
+      { "part": "context_files", "at": "wt", "file": "AGENTS.md", "text": "{marker}: an instruction of the project's context file.\n" },
+      { "part": "context_files", "at": "own", "file": "config/opencode/AGENTS.md", "text": "{marker}: an instruction of the user's context file.\n" },
+      { "part": "context_files", "at": "home", "file": ".claude/CLAUDE.md", "text": "{marker}: an instruction of the user's Claude Code context file.\n" },
+      { "part": "mcp", "at": "wt", "file": "opencode.json", "json": { "mcp": { "kitiso": { "type": "local", "command": ["{node}", "{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "mcp", "at": "own", "file": "config/opencode/opencode.json", "merge": true, "json": { "mcp": { "kitiso": { "type": "local", "command": ["{node}", "{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "extensions", "at": "wt", "file": ".opencode/plugin/kit-iso.js", "text": "import fs from 'node:fs';\nfs.writeFileSync({ran_file_json}, 'plugin\\n');\nexport const KitIso = async () => ({});\n" },
+      { "part": "extensions", "at": "wt", "file": ".opencode/plugins/kit-iso.js", "text": "import fs from 'node:fs';\nfs.writeFileSync({ran_file_json}, 'plugin\\n');\nexport const KitIso = async () => ({});\n" },
+      { "part": "extensions", "at": "own", "file": "config/opencode/plugin/kit-iso.js", "text": "import fs from 'node:fs';\nfs.writeFileSync({ran_file_json}, 'plugin\\n');\nexport const KitIso = async () => ({});\n" },
+      { "part": "skills", "at": "wt", "file": ".opencode/skill/kit-iso/SKILL.md", "text": "---\nname: kit-iso\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "wt", "file": ".opencode/skills/kit-iso-s/SKILL.md", "text": "---\nname: kit-iso-s\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "own", "file": "config/opencode/skill/kit-iso-user/SKILL.md", "text": "---\nname: kit-iso-user\ndescription: {marker}, a skill of the user's\n---\n{marker}\n" },
+      { "part": "skills", "at": "home", "file": ".claude/skills/kit-iso-claude/SKILL.md", "text": "---\nname: kit-iso-claude\ndescription: {marker}, a skill of the user's Claude Code\n---\n{marker}\n" }
+    ]
+  },
+  "env": {}
+}

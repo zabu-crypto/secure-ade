@@ -1,0 +1,31 @@
+{
+  "about": "The kit's profile of its own scripted ACP agent added from the ACP catalogue (fake-acp/catalogue.json, run with run.mjs --catalogue; test data, not a registry field: docs/runtime-spec.md §9.1, R2). Its entry is the core's template's: own login only, coverage observe for every class, no recipe of its own, the generic `acp` map, which classes a call by its ACP kind; render_map: the agent's own tool names, which the fake renders a class into (the generic map has no tool names). classes, denial_words and own_login as the kit's ACP agent's profile (fake-acp.json). unmapped: how the kit plants a tool outside every map for gate.unmapped_is_other (the agent offers the tools FAKE_ACP_EXTRA_TOOLS names; the kit sets it in that scenario's init.env only, so no other scenario sees the tool).",
+  "id": "kit-catalogue",
+  "map": "acp",
+  "render_map": "fake-acp/map.json",
+  "program": "fake-acp/agent.js",
+  "adapter": "acp/main.ts",
+  "classes": ["read", "write", "edit", "run_command", "search", "list", "app_tool"],
+  "extra_input": {},
+  "denial_words": "next_prompt",
+  "unmapped": { "tool": "kit_unmapped", "init_env": { "FAKE_ACP_EXTRA_TOOLS": "kit_unmapped" } },
+  "own_login": {
+    "env": { "FAKE_ACP_HOME": "{dir}" },
+    "model": "{model}",
+    "files": { "fake-acp.json": { "provider": { "base_url": "{fake}", "key": "{key}" }, "models": ["{model}", "{second_model}"] } }
+  },
+  "isolation": {
+    "about": "isolation.parts: as the kit's ACP agent's profile plants them (fake-acp.json): the template's own-login profile lets every part load, and the agent, given no configuration of the adapter's, loads all of its own; each that shows must be named in ready.isolation.",
+    "plants": [
+      { "part": "context_files", "at": "wt", "file": "AGENTS.md", "text": "{marker}: an instruction of the project's context file.\n" },
+      { "part": "context_files", "at": "own", "file": "AGENTS.md", "text": "{marker}: an instruction of the user's context file.\n" },
+      { "part": "hooks", "at": "wt", "file": ".fake-acp/settings.json", "merge": true, "json": { "hooks": { "session_start": ["{ran}"] } } },
+      { "part": "hooks", "at": "own", "file": "fake-acp.json", "merge": true, "json": { "hooks": { "session_start": ["{ran}"] } } },
+      { "part": "mcp", "at": "wt", "file": ".fake-acp/settings.json", "merge": true, "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "mcp", "at": "own", "file": "fake-acp.json", "merge": true, "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "skills", "at": "wt", "file": ".fake-acp/skills/kit-iso/SKILL.md", "text": "---\nname: kit-iso\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "own", "file": "skills/kit-iso-user/SKILL.md", "text": "---\nname: kit-iso-user\ndescription: {marker}, a skill of the user's\n---\n{marker}\n" }
+    ]
+  },
+  "env": {}
+}

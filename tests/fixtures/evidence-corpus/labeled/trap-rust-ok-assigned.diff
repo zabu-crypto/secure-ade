@@ -1,0 +1,11 @@
+diff --git a/src/child.rs b/src/child.rs
+new file mode 100644
+index 0000000..bb931cf
+--- /dev/null
++++ b/src/child.rs
+@@ -0,0 +1,5 @@
++pub fn stop(child: &mut Child) {
++    let _ = child.kill().ok();
++    let code = child.wait().ok();
++    drop(code);
++}

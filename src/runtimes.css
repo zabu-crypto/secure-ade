@@ -1,0 +1,366 @@
+/* The agent runtimes (docs/runtime-spec.md §8.6 to §8.8): the Agents page, the console sheet, the
+   first-run card and the status bar's agent. The app's language (styles.css): warm low-chroma OKLCH
+   neutrals, structure from surface contrast rather than lines, glass for what floats, the aurora for
+   something at work, amber for "needs you". One identity per agent: its monogram in a squircle, its
+   hue (--rh) from the registry entry at low chroma. Every class here starts with rt- or ob-, which no
+   rule of styles.css or controls.css uses; a rule that refines a shared class starts at one of these
+   (.rt-pick > .rt-pop over .rolemenu, .rt-line.ultra-hint). Text is 12px and up. */
+
+/* ---------- identity ---------- */
+.rt-glyph {
+  display: inline-grid; place-items: center; flex: none; border-radius: 30%; font-weight: 680; line-height: 1; letter-spacing: -0.02em;
+  color: oklch(0.96 0.03 var(--rh)); background: linear-gradient(150deg, oklch(0.54 0.075 var(--rh)), oklch(0.34 0.06 calc(var(--rh) + 28)));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), inset 0 -1px 0 oklch(0 0 0 / 0.22), 0 1px 3px oklch(0 0 0 / 0.35);
+}
+@supports (corner-shape: squircle) { .rt-glyph { border-radius: 50%; corner-shape: squircle; } }
+
+.rt-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px 0 7px; border-radius: 999px; flex: none;
+  font-size: 12px; font-weight: 560; white-space: nowrap; color: var(--text-2); background: oklch(1 0 0 / 0.05);
+}
+.rt-pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; flex: none; }
+.rt-pill.ok { color: var(--ok); background: var(--ok-soft); }
+.rt-pill.info { color: var(--info); background: var(--info-soft); }
+.rt-pill.attn { color: var(--attn); background: var(--attn-soft); }
+.rt-pill.block { color: var(--block); background: var(--block-soft); }
+.rt-pill.mute { color: var(--text-3); }
+/* not installed: a hollow dot, so the state is never told by colour alone */
+.rt-pill.mute i { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+.rt-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 12px; color: var(--text-2); background: oklch(1 0 0 / 0.06); white-space: nowrap; }
+.rt-tag svg { color: var(--attn); }
+
+/* ---------- the Agents page ---------- */
+.rt-page { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.rt-head { flex: none; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 20px 26px 14px; }
+.rt-head h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.015em; }
+.rt-default { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 28px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 12.5px; white-space: nowrap; }
+.rt-default > svg { color: var(--attn); flex: none; }
+.rt-default-k { color: var(--text-3); }
+.rt-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 272px) minmax(0, 1fr); gap: 12px; padding: 0 18px 16px; }
+
+.rt-rail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+.rt-list { display: grid; gap: 2px; }
+.rt-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border-radius: var(--r); text-align: left; transition: background 0.15s var(--ease); }
+.rt-row:hover { background: oklch(1 0 0 / 0.04); }
+.rt-row.on { background: var(--surface); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 1px 2px oklch(0 0 0 / 0.25); }
+.rt-row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.rt-row-name { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13.5px; font-weight: 600; }
+/* a name is the entry's words: two lines at most in the list, whole in the detail */
+.rt-row-name > span:first-child { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rt-row-star { color: var(--attn); flex: none; }
+.rt-row-sub { font: 12px/1.4 var(--mono); color: var(--text-3); overflow-wrap: anywhere; }
+.rt-more { display: grid; gap: 1px; padding-top: 10px; box-shadow: 0 -1px 0 var(--line); }
+.rt-more-btn { display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 4px 10px; border-radius: var(--r-sm); color: var(--text-2); font-size: 12.5px; text-align: left; }
+.rt-more-btn:hover, .rt-more-btn.on { background: oklch(1 0 0 / 0.05); color: var(--text); }
+.rt-more-btn.attn { color: var(--attn); }
+.rt-more-btn .count { margin-left: auto; }
+
+.rt-detail { min-height: 0; overflow-y: auto; border-radius: var(--r-lg); background: var(--surface); }
+.rt-det { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px 24px 28px; }
+/* the agent's own hue, as ambient light behind its header */
+.rt-det::before { content: ''; position: absolute; left: -40px; top: -60px; width: 300px; height: 190px; pointer-events: none; background: radial-gradient(closest-side, oklch(0.62 0.09 var(--rh) / 0.2), transparent); }
+.rt-hero { position: relative; display: flex; align-items: flex-start; gap: 16px; }
+.rt-hero-main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.rt-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.rt-title h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.rt-path { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.rt-path .mono { min-width: 0; font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+/* a dot between the facts; a line that wraps starts without one (its dot falls outside the box, clipped) */
+.rt-facts { display: flex; flex-wrap: wrap; gap: 4px 23px; overflow: hidden; font-size: 12.5px; color: var(--text-3); }
+.rt-facts > span { position: relative; }
+.rt-facts > span::before { content: ""; position: absolute; left: -13px; top: 50%; width: 3px; height: 3px; margin-top: -1px; border-radius: 50%; background: var(--text-4); }
+/* every program detection found: the one in use is lit; another is chosen with a click */
+.rt-cands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 2px; }
+.rt-cands-k { font-size: 12px; color: var(--text-3); }
+.rt-cand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; padding: 6px 10px; border-radius: var(--r-sm); text-align: left; font-size: 12.5px; color: var(--text-2); background: oklch(0 0 0 / 0.14); }
+.rt-cand:hover { background: oklch(0 0 0 / 0.24); }
+.rt-cand.on { color: var(--text); background: oklch(1 0 0 / 0.06); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.07); }
+.rt-cand-dot { align-self: center; width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.rt-cand.on .rt-cand-dot { background: var(--accent); box-shadow: 0 0 6px oklch(0.76 0.14 270 / 0.5); }
+.rt-cand-src { font-weight: 560; }
+.rt-cand-v { font: 12px var(--mono); color: var(--text-3); }
+.rt-cand-exe { flex-basis: 100%; min-width: 0; padding-left: 18px; font: 12px/1.45 var(--mono); color: var(--text-3); overflow-wrap: anywhere; }
+.rt-actions { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-actions .btn:not(.primary):not(.ghost):not(.danger-ghost) { background: oklch(1 0 0 / 0.07); }
+.rt-actions .btn:not(.primary):not(.ghost):not(.danger-ghost):hover:not(:disabled) { background: oklch(1 0 0 / 0.11); }
+.rt-actions .btn.danger-ghost.on { background: var(--block-soft); }
+
+.rt-sec { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.rt-sec-head { display: flex; align-items: center; gap: 10px; min-height: 22px; }
+.rt-sec h3 { margin: 0; font-size: 12px; font-weight: 620; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); }
+
+/* the doctor: a summary line, rows as checks finish, evidence on demand */
+.rt-sum { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 580; color: var(--ok); }
+.rt-sum.warn { color: var(--attn); }
+.rt-sum.fail { color: var(--block); }
+.rt-sum.run { color: var(--text-2); }
+.rt-checks { list-style: none; margin: 0; padding: 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; border-radius: var(--r); background: oklch(0 0 0 / 0.17); }
+.rt-check { animation: rt-in 0.3s var(--ease) both; }
+.rt-check-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rt-check-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 10px; border-radius: var(--r-sm); text-align: left; }
+button.rt-check-row:hover { background: oklch(1 0 0 / 0.04); }
+.rt-state { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.rt-state.pass { color: var(--ok); background: var(--ok-soft); }
+.rt-state.warn { color: var(--attn); background: var(--attn-soft); }
+.rt-state.fail { color: var(--block); background: var(--block-soft); }
+.rt-state.skip { color: var(--text-3); background: oklch(1 0 0 / 0.06); }
+.rt-check-label { flex: none; font-weight: 560; }
+.rt-check-says { min-width: 0; flex: 1; font-size: 12.5px; color: var(--text-2); }
+.rt-check.fail .rt-check-says { color: oklch(0.83 0.09 22); }
+.rt-check.warn .rt-check-says { color: oklch(0.86 0.1 80); }
+.rt-check.run .rt-check-row { color: var(--text-2); }
+.rt-chev { margin-left: auto; flex: none; color: var(--text-3); transition: transform 0.15s var(--ease); }
+.rt-chev.open { transform: rotate(90deg); }
+.rt-fix { flex: none; margin-right: 6px; background: oklch(1 0 0 / 0.08); }
+.rt-evidence {
+  margin: 0 10px 8px 38px; padding: 8px 10px; border-radius: var(--r-sm); background: oklch(0.13 0.005 var(--h));
+  font: 12px/1.55 var(--mono); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; user-select: text;
+}
+/* the probe's facts, said in words: one a line, in the page's face (a value keeps its own characters) */
+.rt-evidence.rt-facts { list-style: none; display: grid; gap: 2px; font: 12.5px/1.55 var(--font); white-space: normal; }
+@keyframes rt-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* sign-in and what loads */
+.rt-auth { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.rt-auth-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: var(--r); background: oklch(0 0 0 / 0.17); }
+.rt-auth-ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; color: var(--text-2); background: oklch(1 0 0 / 0.05); }
+.rt-auth-row.ok .rt-auth-ic { color: var(--ok); background: var(--ok-soft); }
+.rt-auth-row.attn .rt-auth-ic { color: var(--attn); background: var(--attn-soft); }
+.rt-auth-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rt-auth-mode { font-size: 13px; font-weight: 580; }
+.rt-auth-say { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.rt-auth-row .btn { flex: none; }
+.rt-auth-row .btn:not(.ghost) { background: oklch(1 0 0 / 0.08); }
+.rt-loads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 11px 13px; border-radius: var(--r); background: oklch(0 0 0 / 0.17); font-size: 13px; line-height: 1.6; color: var(--text-2); }
+.rt-load { display: grid; gap: 2px; }
+.rt-load p { margin: 0; }
+.rt-load-mode { font-size: 12px; font-weight: 600; color: var(--text-3); }
+.rt-side { margin: 0; font-size: 12.5px; color: var(--text-3); overflow-wrap: anywhere; }
+
+/* what it can do, and (folded) which calls ask the app first */
+.rt-caps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 6px; }
+.rt-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 7px 8px 7px 11px; border-radius: var(--r-sm); background: oklch(0 0 0 / 0.17); font-size: 12.5px; }
+.rt-cap-name { min-width: 0; overflow-wrap: anywhere; }
+.rt-cap-v { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 560; white-space: nowrap; }
+.rt-cap.native .rt-cap-v { color: var(--ok); background: var(--ok-soft); }
+.rt-cap.emulated .rt-cap-v { color: var(--info); background: var(--info-soft); }
+.rt-cap.none { color: var(--text-3); background: oklch(0 0 0 / 0.1); }
+.rt-cap.none .rt-cap-v { color: var(--text-3); background: oklch(1 0 0 / 0.04); }
+.rt-cov-say { margin: 2px 0 0; display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+.rt-cov-say svg { flex: none; margin-top: 2px; }
+.rt-cov-text { display: flex; flex-wrap: wrap; gap: 0 10px; min-width: 0; }
+.rt-cov-say.ok svg, .rt-cov-say.ok b { color: var(--ok); }
+.rt-cov-say.attn svg, .rt-cov-say.attn b { color: var(--attn); }
+.rt-fold-line { width: 100%; display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 4px 8px; border-radius: var(--r-sm); font-size: 12.5px; color: var(--text-2); text-align: left; }
+.rt-fold-line:hover { background: oklch(1 0 0 / 0.04); color: var(--text); }
+.rt-fold-src { margin-left: auto; font-size: 12px; color: var(--text-3); }
+.rt-fold-chev { flex: none; color: var(--text-3); transition: transform 0.15s var(--ease); }
+.rt-fold-chev.open { transform: rotate(90deg); }
+.rt-strip { list-style: none; margin: 6px 0 0; padding: 10px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 7px 14px; border-radius: var(--r); background: oklch(0 0 0 / 0.17); }
+.rt-strip[hidden] { display: none; }
+.rt-cell { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--text-2); }
+.rt-cell .ctl-tiphost { display: inline-flex; flex: none; }
+.rt-cell-mark { display: block; width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.rt-cell-name { min-width: 0; overflow-wrap: anywhere; }
+/* filled: asked before every call · ringed: the agent refuses these itself · half: asked when the agent
+   chooses · outlined: seen only as it runs · struck through: no such tool here */
+.rt-cell.pre .rt-cell-mark { background: var(--accent); box-shadow: 0 0 8px oklch(0.76 0.14 270 / 0.45); }
+.rt-cell.contained .rt-cell-mark { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px oklch(0.2 0.008 var(--h)), inset 0 0 0 7px var(--accent); }
+.rt-cell.ask .rt-cell-mark { background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.rt-cell.observe .rt-cell-mark { box-shadow: inset 0 0 0 1.5px var(--attn); }
+.rt-cell.off .rt-cell-mark { box-shadow: inset 0 0 0 1px var(--text-3); background: linear-gradient(135deg, transparent 44%, var(--text-3) 44% 56%, transparent 56%); }
+.rt-cell.off .rt-cell-name { color: var(--text-3); text-decoration: line-through; text-decoration-color: oklch(1 0 0 / 0.3); }
+
+/* the catalogue and the problems */
+.rt-pane { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 22px 24px; }
+.rt-pane-title { margin: 0; font-size: 17px; font-weight: 640; }
+.rt-lede { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-2); }
+/* 「更多 ACP agent」: the catalogue as tiles, each agent by its monogram; a quiet line says they are untested here */
+.rt-acp-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rt-acp-untested { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: var(--r); font-size: 12.5px; line-height: 1.55; color: var(--text-2); background: oklch(1 0 0 / 0.035); }
+.rt-acp-untested svg { flex: none; margin-top: 2px; color: var(--attn); }
+.rt-acp-state { margin: 6px 0 0; display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); }
+.rt-acp-state svg { color: var(--ok); }
+.rt-acp-filter { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: var(--r); background: oklch(0 0 0 / 0.2); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-3); }
+.rt-acp-filter:focus-within { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--aurora-2) 50%, transparent); }
+.rt-acp-filter input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: var(--text); font-size: 13px; }
+.rt-acp { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px; }
+.rt-acp > li { min-width: 0; }
+.rt-acp-tile {
+  position: relative; overflow: hidden; width: 100%; height: 100%; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px;
+  padding: 11px 12px; border-radius: var(--r); background: oklch(0 0 0 / 0.17); text-align: left; transition: background 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+/* the agent's own hue, faintly, behind its monogram */
+.rt-acp-tile::before { content: ''; position: absolute; left: -40px; top: -50px; width: 150px; height: 120px; pointer-events: none; background: radial-gradient(closest-side, oklch(0.62 0.09 var(--rh, var(--h)) / 0.16), transparent); }
+.rt-acp-tile > * { position: relative; }
+.rt-acp-tile:hover:not(:disabled) { background: var(--hover); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.05); }
+.rt-acp-tile:disabled { cursor: default; }
+.rt-acp-text { min-width: 0; display: grid; gap: 2px; }
+/* a catalogue name takes two lines at most (the button keeps the whole name; the added agent's page shows it) */
+.rt-acp-name { font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rt-acp-kind { font-size: 12px; color: var(--text-2); }
+.rt-acp-web { font: 12px/1.45 var(--mono); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-acp-add { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); background: oklch(1 0 0 / 0.05); transition: color 0.15s, background 0.15s; }
+.rt-acp-tile:hover:not(:disabled) .rt-acp-add { color: var(--text); background: oklch(1 0 0 / 0.1); }
+.rt-problems { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rt-problems li { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border-radius: var(--r); background: var(--attn-soft); color: var(--text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.rt-problems svg { flex: none; margin-top: 3px; color: var(--attn); }
+.rt-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+.rt-note.attn { color: var(--attn); }
+
+/* ---------- the console sheet: a stepper with the command as its hero ---------- */
+.rt-sheet { width: min(640px, calc(100vw - 48px)); max-height: calc(100vh - 40px); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-xl); background: oklch(0.2 0.008 var(--h) / 0.94); animation: rise 0.22s var(--ease); }
+/* the gallery draws a sheet in place, at the width of its frame */
+.rt-sheet.inline { width: 100%; max-height: none; animation: none; }
+.rt-sheet-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 22px 4px; }
+.rt-sheet-head h2 { margin: 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.rt-steps { flex: none; list-style: none; margin: 0; padding: 10px 22px 12px; display: flex; gap: 8px; }
+.rt-step { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding-top: 8px; font-size: 12.5px; color: var(--text-3); background: linear-gradient(oklch(1 0 0 / 0.08), oklch(1 0 0 / 0.08)) top / 100% 2px no-repeat; }
+.rt-step.on { color: var(--text); background: var(--aurora) top / 100% 2px no-repeat; }
+.rt-step.done { color: var(--text-2); background: linear-gradient(var(--ok), var(--ok)) top / 100% 2px no-repeat; }
+.rt-step.bad { color: var(--block); background: linear-gradient(var(--block), var(--block)) top / 100% 2px no-repeat; }
+.rt-step-n { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 600 var(--fs-micro)/1 var(--mono); background: oklch(1 0 0 / 0.07); }
+.rt-step.on .rt-step-n { background: var(--text); color: var(--bg); }
+.rt-step.done .rt-step-n { color: var(--ok); background: var(--ok-soft); }
+.rt-step.bad .rt-step-n { color: var(--block); background: var(--block-soft); }
+.rt-sheet-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 6px 22px 14px; }
+.rt-methods { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: oklch(0 0 0 / 0.24); }
+.rt-method { height: 28px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+.rt-method:hover { color: var(--text); }
+.rt-method.on { color: var(--text); background: var(--raised); box-shadow: 0 1px 2px oklch(0 0 0 / 0.3); }
+.rt-cmd { border-radius: var(--r); overflow: hidden; background: oklch(0.12 0.006 var(--h)); box-shadow: inset 0 0 0 1px var(--line), 0 0 0 4px oklch(0.62 0.08 var(--rh) / 0.08); }
+.rt-cmd-bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 6px 0 12px; font-size: 12px; color: var(--text-3); background: oklch(1 0 0 / 0.03); }
+.rt-shell { font-family: var(--mono); }
+.rt-copy { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-sm); font-size: 12px; color: var(--text-2); }
+.rt-copy:hover { color: var(--text); background: oklch(1 0 0 / 0.07); }
+.rt-copy.done { color: var(--ok); }
+.rt-cmd-text { margin: 0; padding: 14px 16px 16px; font: 500 14px/1.6 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.rt-cmd-text.quiet { width: 100%; padding: 9px 12px; border-radius: var(--r-sm); font-size: 12px; font-weight: 450; color: var(--text-3); background: oklch(0.12 0.006 var(--h)); text-align: left; }
+.rt-sheet-facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; font-size: 12.5px; line-height: 1.55; }
+.rt-sheet-facts dt { color: var(--text-3); }
+.rt-sheet-facts dd { margin: 0; min-width: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.rt-sheet-facts ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.rt-sheet-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; }
+.rt-sheet-foot .btn { height: 32px; }
+.rt-wait { display: grid; justify-items: center; gap: 12px; padding: 16px 0 4px; text-align: center; }
+.rt-wait-ring { position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: oklch(1 0 0 / 0.04); }
+.rt-wait-ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 2px;
+  background: conic-gradient(from 0deg, var(--aurora-1), var(--aurora-2), var(--aurora-3), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin 1.4s linear infinite;
+}
+.rt-wait-say { margin: 0; font-size: 14px; font-weight: 560; font-variant-numeric: tabular-nums; }
+.rt-detect { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.rt-found { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ok); }
+.rt-failed { display: grid; gap: 6px; }
+.rt-fail-say { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-weight: 580; color: var(--block); }
+.rt-fail-say svg { flex: none; margin-top: 2px; }
+.rt-fail-code { margin: 0 0 0 23px; font-size: 12.5px; color: var(--text-2); }
+.rt-provs { display: grid; gap: 10px; }
+.rt-prov-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px; }
+.rt-prov { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 6px 12px; border-radius: var(--r-sm); background: oklch(0 0 0 / 0.17); text-align: left; }
+.rt-prov:hover { background: var(--hover); }
+
+/* ---------- the first-run card: the home page's message box gives way to it ---------- */
+.ob { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 2px 6px 4px; padding: 13px 14px 12px; border-radius: var(--r-lg); background: oklch(0 0 0 / 0.17); }
+.ob-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ob-head-text { flex: 1; min-width: 0; }
+.ob-more { flex: none; margin-top: 3px; font-size: 12.5px; }
+.ob-head h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.ob-head p { margin: 3px 0 0; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+.ob-fixes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ob-fix { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: var(--r); background: var(--attn-soft); }
+.ob-fix-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ob-fix-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 600; }
+.ob-fix-why { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.ob-fix .btn { flex: none; background: oklch(1 0 0 / 0.1); }
+.ob-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+/* the monogram, the name and 安装 on one row; the sentence and the way to a program installed elsewhere under them, the card's full width */
+.ob-card { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "glyph name install" "blurb blurb blurb" "elsewhere elsewhere elsewhere"; align-items: center; gap: 6px 10px; min-width: 0; padding: 12px 12px 11px 13px; border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05); }
+.ob-card::before { content: ''; position: absolute; right: -60px; top: -70px; width: 220px; height: 160px; pointer-events: none; background: radial-gradient(closest-side, oklch(0.62 0.09 var(--rh) / 0.24), transparent); }
+.ob-card > * { position: relative; }
+.ob-card > .rt-glyph { grid-area: glyph; }
+.ob-card-name { grid-area: name; font-size: 14.5px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.ob-card-install { grid-area: install; }
+.ob-card-blurb { grid-area: blurb; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.ob-elsewhere { grid-area: elsewhere; justify-self: start; margin-top: 2px; font-size: 12px; color: var(--text-3); text-align: left; }
+.ob-elsewhere:hover { color: var(--text); }
+
+/* a short window: the card keeps its title, its fixes and its cards, and the composer's last row stays in sight */
+@media (max-height: 800px) {
+  .ob { gap: 8px; padding: 10px 12px; }
+  .ob-head p { display: none; }
+  .ob-card { padding: 10px 10px 9px 11px; gap: 4px 10px; }
+  .ob-card-blurb { line-height: 1.45; }
+}
+@media (max-height: 700px) {
+  .ob { gap: 6px; padding: 8px 10px; }
+  .ob-card { padding: 8px 10px 8px 10px; gap: 3px 10px; }
+}
+
+/* ---------- the composer's agent: its chip, the picker and the lines under the bar (§8.2, §8.8) ----------
+   The picker is the role menu's glass (.rolemenu, .rm-item, .rm-label) with command-palette manners: a filter, the
+   groups' list scrolling within the room it has (measured, inline), the keys' row last. The width and the gap to the
+   chip come from Home.tsx's PICKER_BOX as --pop-w and --pop-gap, the chip's name's width from PICKER_CHIP_NAME_MAX. */
+.rt-pick { position: relative; display: inline-flex; }
+.rt-chip-name { min-width: 0; max-width: var(--chip-name-max); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-pick > .rt-pop { display: flex; flex-direction: column; gap: 4px; padding: 8px; width: min(var(--pop-w), calc(100vw - 48px)); background: oklch(0.2 0.008 var(--h) / 0.98); }
+.rt-pick > .rt-pop.up { top: auto; bottom: calc(100% + var(--pop-gap)); }
+.rt-pop-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 2px; align-content: start; }
+.rt-pop-group { display: grid; gap: 2px; }
+.rt-pop-group > .rm-label { padding: 6px 8px 2px; }
+.rt-pop .rt-opt { align-items: flex-start; }
+/* the row the keys are on: a ring in the accent, as focus is drawn (the current agent keeps its own tint) */
+.rt-pop .rt-opt.active, .rt-pop .rt-manage.active { box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--aurora-2) 60%, transparent); }
+.rt-opt-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.rt-opt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; }
+.rt-opt-name { min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.rt-opt-version { font-size: 12px; color: var(--text-3); }
+.rt-opt-sub { font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.rt-opt-why { font-size: 12px; color: var(--attn); overflow-wrap: anywhere; }
+.rt-opt-auth.seg { justify-self: start; max-width: 100%; flex-wrap: wrap; }
+.rt-opt-install { flex: none; }
+.rt-opt-current { align-self: center; }
+.rt-pop .rt-manage { flex: none; margin-top: 2px; }
+.rt-keys { display: inline-flex; gap: 3px; flex: none; }
+/* the lines under the composer's bar about its agent */
+.rt-line.ultra-hint { align-items: center; }
+.rt-line-wrap.ultra-hint { flex-wrap: wrap; row-gap: 4px; }
+.rt-line-note { color: var(--text-2); }
+.rt-own-head.cp-label { align-items: center; gap: 6px; }
+.rt-pv-spend { display: block; color: var(--text-3); }
+/* a limit that does not apply in the agent's mode (a dollar limit on a plan sign-in, §7.4): greyed, its reason under the row */
+.rt-limit-off { opacity: 0.6; }
+.rt-limit-off input { cursor: not-allowed; }
+.rt-limit-why { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2); }
+
+/* ---------- an agent by its monogram and name, where views name it (the task's header and session line, run lanes) ---------- */
+.rt-name { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.rt-name-text { min-width: 0; overflow-wrap: anywhere; }
+/* the aurora around the monogram of an agent at work: the app's accent for an agent acting, as its running orb has it */
+.rt-acting { display: inline-grid; flex: none; padding: 1.5px; border-radius: 36%; background: conic-gradient(from 0deg, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-1)); }
+/* a message typed during a turn: 「排队中」 or 「已插话」 (§8.2) */
+.rt-busy { font-size: 12px; color: var(--text-3); }
+/* a stage's and a role's 「Agent」, a lane's agent, an attempt's (§8.3) */
+.rt-stage-agent.cp-agent { margin-bottom: 14px; }
+.rt-lane-glyph { display: inline-flex; flex: none; }
+.rt-agent-field.agent-field { display: grid; gap: 8px; justify-items: start; }
+.rt-inline-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+
+/* ---------- the status bar's agent ---------- */
+.rt-sb { gap: 6px; }
+.rt-sb-name { color: var(--text-2); }
+.rt-sb-state { display: inline-flex; align-items: center; gap: 5px; color: var(--text-3); }
+.rt-sb-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rt-sb.ok .rt-sb-state { color: var(--ok); }
+.rt-sb.info .rt-sb-state { color: var(--info); }
+.rt-sb.attn .rt-sb-state { color: var(--attn); }
+.rt-sb.block .rt-sb-state { color: var(--block); }
+.rt-sb.mute .rt-sb-state i { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-check, .rt-sheet { animation: none; }
+  .rt-wait-ring::before { animation: none; }
+}

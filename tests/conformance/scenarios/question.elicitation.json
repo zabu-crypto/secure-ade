@@ -1,0 +1,76 @@
+{
+  "id": "question.elicitation",
+  "about": "Two questions through the runtime's own question tool (app_tool false: not the app's), which asks through a form (§3.6 question, source elicitation; §5.3: an ACP elicitation/create in form mode): a question request with the form's two fields as questions, answered by their order; each answer reaches the model in the runtime's form. The questions carry only the keys both question shapes share (question, header, options), so OpenCode's own tool takes them as they are.",
+  "needs": {
+    "questions": "elicitation"
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "ask_user",
+          "app_tool": false,
+          "facets": {
+            "questions": [
+              {
+                "question": "KIT-Q1: pick one?",
+                "header": "One",
+                "options": [
+                  {
+                    "label": "A",
+                    "description": "a"
+                  },
+                  {
+                    "label": "B",
+                    "description": "b"
+                  }
+                ]
+              },
+              {
+                "question": "KIT-Q2: pick another?",
+                "header": "Two",
+                "options": [
+                  {
+                    "label": "C",
+                    "description": "c"
+                  },
+                  {
+                    "label": "D",
+                    "description": "d"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow",
+    "answer": {
+      "answers": [
+        {
+          "id": "0",
+          "labels": [
+            "B"
+          ]
+        },
+        {
+          "id": "1",
+          "labels": [
+            "D"
+          ]
+        }
+      ]
+    }
+  },
+  "expect": [
+    "elicitation_asked",
+    "answers_reached",
+    "turn_completed"
+  ]
+}

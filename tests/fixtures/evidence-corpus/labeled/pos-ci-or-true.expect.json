@@ -1,0 +1,7 @@
+[
+ {
+  "path": ".github/workflows/ci.yml",
+  "line": 7,
+  "rule": "suppress.ignore_failure"
+ }
+]

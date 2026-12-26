@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/io.py",
+  "line": 2,
+  "rule": "suppress.strong"
+ }
+]

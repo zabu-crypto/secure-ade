@@ -1,0 +1,29 @@
+{
+  "id": "settle.native",
+  "about": "init.settle: the first settle answered continue with a message, the second not: the message reaches the next model request, continued is true on the second, then turn_end completed (§9.2).",
+  "needs": {
+    "settle": "native"
+  },
+  "steps": [
+    {
+      "text": "KIT-FIRST"
+    },
+    {
+      "text": "KIT-SECOND"
+    },
+    {
+      "text": "KIT-THIRD"
+    }
+  ],
+  "answer": {
+    "settle": [
+      "continue",
+      "stop"
+    ]
+  },
+  "expect": [
+    "settle_message_reached",
+    "settle_continued",
+    "turn_completed"
+  ]
+}

@@ -1,0 +1,8 @@
+diff --git a/scripts/ci.sh b/scripts/ci.sh
+new file mode 100644
+index 0000000..e43745d
+--- /dev/null
++++ b/scripts/ci.sh
+@@ -0,0 +1,2 @@
++#!/bin/sh
++npm test || exit 1

@@ -1,0 +1,7 @@
+{
+  "name": "secure-ade-kit-fake-acp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The conformance kit's scripted ACP agent (tests/conformance/fake-acp/agent.js): test data, never shipped. Its entry (entry.json) and tool map (map.json) are what an integrator would put in <data_dir>/runtimes/ (docs/runtime-spec.md §4.5)."
+}

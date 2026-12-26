@@ -1,0 +1,6 @@
+target/
+node_modules/
+dist/
+src-tauri/gen/
+# Pinned third-party runtimes the tests drive (Claude Code's own program among them): not ours to redistribute.
+tests/runtimes/

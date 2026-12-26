@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "acp-opencode",
+  "extends": "acp",
+  "rules": [
+    { "match": {"tool": "read"}, "class": "read", "facets": {"paths": ["/input/path"]}, "keys": ["path", "offset", "limit"] },
+    { "match": {"tool": "write"}, "class": "write", "facets": {"path": "/input/path", "content": "/input/content"}, "keys": ["path", "content"] },
+    { "match": {"tool": "edit"}, "class": "edit", "facets": {"path": "/input/path", "edits": {"one": {"old": "/input/oldString", "new": "/input/newString", "all": "/input/replaceAll"}}}, "keys": ["path", "oldString", "newString", "replaceAll"] },
+    { "match": {"tool": "glob"}, "class": "search", "facets": {"root": "/input/path", "name_pattern": "/input/pattern"}, "keys": ["pattern", "path", "hidden", "limit"] },
+    { "match": {"tool": "grep"}, "class": "search", "facets": {"root": "/input/path", "content_pattern": "/input/pattern", "file_glob": "/input/include"}, "keys": ["pattern", "path", "include", "literal", "caseSensitive", "limit"] },
+    { "match": {"tool": "shell"}, "class": "run_command", "facets": {"command": "/input/command", "shell": {"const": "powershell"}, "background": "/input/background", "timeout_ms": "/input/timeout", "cwd": "/input/cwd"}, "keys": ["command", "timeout", "background", "cwd"], "escapes": ["workdir"] },
+    { "match": {"tool": "webfetch"}, "class": "web_fetch", "facets": {"url": "/input/url"}, "keys": ["url", "format", "timeout"] },
+    { "match": {"tool": "websearch"}, "class": "web_search", "facets": {"query": "/input/query"}, "keys": ["query"] },
+    { "match": {"tool": "subagent"}, "class": "spawn_agent", "facets": {"agent_kind": "/input/agent", "model": "/input/model", "prompt": "/input/prompt"}, "keys": ["agent", "description", "prompt", "model", "sessionID"] },
+    { "match": {"tool": "question"}, "class": "ask_user", "facets": {"questions": "/input/questions"}, "keys": ["questions"] },
+    { "match": {"tool": "skill"}, "class": "skill", "facets": {"name": "/input/id"}, "keys": ["id"] },
+    { "match": {"tool": "opencode_models"}, "class": "internal", "keys": ["query", "provider", "type", "all", "limit", "offset"] },
+    { "match": {"tool": "opencode_list_mcp_resources"}, "class": "read", "facets": {"server": "/input/server"}, "keys": ["server"] },
+    { "match": {"tool": "opencode_list_mcp_events"}, "class": "read", "facets": {"server": "/input/server"}, "keys": ["server"] },
+    { "match": {"tool": "opencode_read_mcp_resource"}, "class": "read", "facets": {"server": "/input/server"}, "keys": ["server", "uri"] },
+    { "match": {"tool": "execute"}, "class": "other", "facets": {"tool": "/tool"}, "keys": ["code"] }
+  ],
+  "default": { "class": "other", "facets": {"tool": "/tool"} }
+}

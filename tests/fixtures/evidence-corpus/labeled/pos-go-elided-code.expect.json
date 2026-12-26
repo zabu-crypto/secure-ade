@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/calc.go",
+  "line": 3,
+  "rule": "stub.elided"
+ }
+]

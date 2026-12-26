@@ -1,0 +1,7 @@
+[
+ {
+  "path": "scripts/release.sh",
+  "line": 3,
+  "rule": "suppress.ignore_failure"
+ }
+]

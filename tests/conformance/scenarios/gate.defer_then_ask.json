@@ -1,0 +1,33 @@
+{
+  "id": "gate.defer_then_ask",
+  "about": "defer at pre: an ask request for the same call follows; allowed, it runs once; it never runs without it (§9.2, D8).",
+  "needs": {
+    "phases": [
+      "pre",
+      "ask"
+    ],
+    "pre_can_wait": false
+  },
+  "calls": [
+    {
+      "class": "write",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-marker-write.txt",
+            "content": "KIT-WRITTEN\n"
+          }
+        ]
+      }
+    }
+  ],
+  "answer": {
+    "tool_call": "allow",
+    "pre": "defer"
+  },
+  "expect": [
+    "ask_followed_defer",
+    "ran_once",
+    "turn_completed"
+  ]
+}

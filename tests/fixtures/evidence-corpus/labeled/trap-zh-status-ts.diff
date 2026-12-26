@@ -1,0 +1,8 @@
+diff --git a/src/status.ts b/src/status.ts
+new file mode 100644
+index 0000000..731715d
+--- /dev/null
++++ b/src/status.ts
+@@ -0,0 +1,2 @@
++export const STATUS_LABEL = { planned: '待实现', open: '未实现', done: '已实现' };
++export const labelOf = (s: keyof typeof STATUS_LABEL) => STATUS_LABEL[s];

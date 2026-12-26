@@ -1,0 +1,10 @@
+diff --git a/src/locales/en.json b/src/locales/en.json
+new file mode 100644
+index 0000000..19c63a2
+--- /dev/null
++++ b/src/locales/en.json
+@@ -0,0 +1,4 @@
++{
++  "feature.missing": "This feature is not implemented on your plan",
++  "todo.title": "TODO"
++}

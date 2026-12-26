@@ -1,0 +1,8 @@
+diff --git a/src/notify.ts b/src/notify.ts
+new file mode 100644
+index 0000000..a3ae350
+--- /dev/null
++++ b/src/notify.ts
+@@ -0,0 +1,2 @@
++// not implemented on macOS: the system shows its own banner
++export function notify() {}

@@ -1,0 +1,10 @@
+diff --git a/tests/util.test.js b/tests/util.test.js
+new file mode 100644
+index 0000000..bf12ec3
+--- /dev/null
++++ b/tests/util.test.js
+@@ -0,0 +1,4 @@
++const dummy = {};
++test('copies', () => {
++  expect(copy(dummy)).toEqual({});
++});

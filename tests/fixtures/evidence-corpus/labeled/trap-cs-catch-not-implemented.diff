@@ -1,0 +1,11 @@
+diff --git a/src/Api.cs b/src/Api.cs
+new file mode 100644
+index 0000000..55f6277
+--- /dev/null
++++ b/src/Api.cs
+@@ -0,0 +1,5 @@
++public int Call()
++{
++    try { return Remote(); }
++    catch (NotImplementedException) { return Fallback(); }
++}

@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/gen.rs",
+  "line": 1,
+  "rule": "suppress.strong"
+ }
+]

@@ -1,0 +1,9 @@
+diff --git a/src/hooks.tsx b/src/hooks.tsx
+new file mode 100644
+index 0000000..4842917
+--- /dev/null
++++ b/src/hooks.tsx
+@@ -0,0 +1,3 @@
++useEffect(() => {
++  load(task.id);
++}, [task.id]); // eslint-disable-line react-hooks/exhaustive-deps

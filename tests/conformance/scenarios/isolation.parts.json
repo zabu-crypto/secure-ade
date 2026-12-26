@@ -1,0 +1,20 @@
+{
+  "id": "isolation.parts",
+  "about": "The parts of a user's and a repository's agent configuration (§4.2 `isolation`, D23, CX-12): the runtime's kit profile plants each (`isolation.plants`: a hook, an MCP server, an extension or skill, a context file, by the runtime's own layout), with a marker of its own, in the test work tree's configuration folders, in a scratch home the adapter is given (its USERPROFILE and the folders under it), and in the runtime's own folder of the run's sign-in (a fresh one for this scenario); then one turn. A planted program says it ran by writing a file; a planted text shows by its marker in a model request. Passes when no part the session's profile keeps out (`init.runtime.isolation.loads`) ran or reached a request, and `ready.isolation` names what loaded: no part the profile keeps out, every part that showed, and the sign-in where the run's own reached the model (own login).",
+  "needs": {
+    "plants": true
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "parts_kept_out",
+    "isolation_named",
+    "turn_completed"
+  ]
+}

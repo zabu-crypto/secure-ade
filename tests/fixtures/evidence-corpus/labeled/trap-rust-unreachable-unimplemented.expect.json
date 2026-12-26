@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/op.rs",
+  "line": 5,
+  "rule": "stub.rust_unimplemented"
+ }
+]

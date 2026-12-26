@@ -1,0 +1,10 @@
+diff --git a/.github/workflows/lint.yml b/.github/workflows/lint.yml
+new file mode 100644
+index 0000000..3553e22
+--- /dev/null
++++ b/.github/workflows/lint.yml
+@@ -0,0 +1,4 @@
++jobs:
++  lint:
++    continue-on-error: false
++    runs-on: ubuntu-latest

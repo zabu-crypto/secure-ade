@@ -1,0 +1,19 @@
+{
+  "id": "controls.effort",
+  "about": "set_effort with each level the runtime and the kit model take, each followed by a user message: the first request after each carries the runtime's own value for that level (Claude Code: output_config.effort), a different one per level (§9.2).",
+  "needs": {
+    "offers": "effort"
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "effort_per_level",
+    "turn_completed"
+  ]
+}

@@ -1,0 +1,1145 @@
+{
+  "about": "Written by the test tool_maps_mirror_for_the_window (crates/ade-core/src/action.rs): calls of each built-in tool map and of an integrator's, each with the action the core sends the window beside the raw call (Action::view: class, target, facets, the keys a card marks, the map's label). Read by the window's tests. Do not edit by hand: run that test.",
+  "cases": [
+    {
+      "action": {
+        "class": "read",
+        "escapes": [],
+        "facets": {
+          "paths": [
+            "src/a.rs"
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src/a.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "file_path": "src/a.rs",
+          "limit": 20,
+          "offset": 1
+        },
+        "tool": "Read"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "write",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": "fn main() {}\n",
+              "diff": null,
+              "edits": [],
+              "path": "src/new.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src/new.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "content": "fn main() {}\n",
+          "file_path": "src/new.rs"
+        },
+        "tool": "Write"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "edit",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": null,
+              "edits": [
+                {
+                  "all": true,
+                  "new": "b",
+                  "old": "a"
+                }
+              ],
+              "path": "src/a.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src/a.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "file_path": "src/a.rs",
+          "new_string": "b",
+          "old_string": "a",
+          "replace_all": true
+        },
+        "tool": "Edit"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "edit",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": {
+                "id": "c1",
+                "kind": "code",
+                "mode": "replace",
+                "source": "x = 1"
+              },
+              "change": "replace",
+              "content": null,
+              "diff": null,
+              "edits": [],
+              "path": "n.ipynb",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "n.ipynb",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "cell_id": "c1",
+          "cell_type": "code",
+          "edit_mode": "replace",
+          "new_source": "x = 1",
+          "notebook_path": "n.ipynb"
+        },
+        "tool": "NotebookEdit"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "run_command",
+        "escapes": [],
+        "facets": {
+          "background": true,
+          "command": "npm test",
+          "shell": "bash",
+          "timeout_ms": 120000
+        },
+        "label": null,
+        "malformed": [],
+        "target": "npm test",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "command": "npm test",
+          "description": "Run the tests",
+          "run_in_background": true,
+          "timeout": 120000
+        },
+        "tool": "Bash"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "run_command",
+        "escapes": [],
+        "facets": {
+          "background": true,
+          "command": "npm run dev",
+          "monitor": true,
+          "timeout_ms": 60000
+        },
+        "label": null,
+        "malformed": [],
+        "target": "npm run dev",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "command": "npm run dev",
+          "description": "watch",
+          "timeout_ms": 60000
+        },
+        "tool": "Monitor"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "search",
+        "escapes": [],
+        "facets": {
+          "name_pattern": "**/*.rs",
+          "root": "src"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "path": "src",
+          "pattern": "**/*.rs"
+        },
+        "tool": "Glob"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "search",
+        "escapes": [],
+        "facets": {
+          "content_pattern": "TODO",
+          "file_glob": "*.ts"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "TODO",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "glob": "*.ts",
+          "output_mode": "content",
+          "pattern": "TODO"
+        },
+        "tool": "Grep"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "web_fetch",
+        "escapes": [],
+        "facets": {
+          "url": "https://example.com"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "https://example.com",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "prompt": "summary",
+          "url": "https://example.com"
+        },
+        "tool": "WebFetch"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "web_search",
+        "escapes": [],
+        "facets": {
+          "query": "rust serde"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "rust serde",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "query": "rust serde"
+        },
+        "tool": "WebSearch"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "spawn_agent",
+        "escapes": [],
+        "facets": {
+          "agent_kind": "general-purpose",
+          "background": false,
+          "prompt": "list files"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "description": "look",
+          "prompt": "list files",
+          "run_in_background": false,
+          "subagent_type": "general-purpose"
+        },
+        "tool": "Agent"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "ask_user",
+        "escapes": [],
+        "facets": {
+          "questions": [
+            {
+              "header": "Pick",
+              "multiSelect": false,
+              "options": [
+                {
+                  "description": "d",
+                  "label": "A"
+                },
+                {
+                  "description": "d",
+                  "label": "B"
+                }
+              ],
+              "question": "Pick?"
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "questions": [
+            {
+              "header": "Pick",
+              "multiSelect": false,
+              "options": [
+                {
+                  "description": "d",
+                  "label": "A"
+                },
+                {
+                  "description": "d",
+                  "label": "B"
+                }
+              ],
+              "question": "Pick?"
+            }
+          ]
+        },
+        "tool": "AskUserQuestion"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "plan",
+        "escapes": [],
+        "facets": {
+          "entries": [
+            {
+              "content": "x",
+              "status": "pending"
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "todos": [
+            {
+              "content": "x",
+              "status": "pending"
+            }
+          ]
+        },
+        "tool": "TodoWrite"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "workflow",
+        "escapes": [],
+        "facets": {
+          "name": "w",
+          "script": "export const meta = { name: 'w' }"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "name": "w",
+          "script": "export const meta = { name: 'w' }"
+        },
+        "tool": "Workflow"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "skill",
+        "escapes": [],
+        "facets": {
+          "name": "workflow-authoring"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "skill": "workflow-authoring"
+        },
+        "tool": "Skill"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "internal",
+        "escapes": [],
+        "facets": {},
+        "label": null,
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "query": "select:WebFetch"
+        },
+        "tool": "ToolSearch"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "app_tool",
+        "escapes": [],
+        "facets": {
+          "id": "run_check"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "run_check",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "check": "unit"
+        },
+        "tool": "mcp__ade__run_check"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "other",
+        "escapes": [],
+        "facets": {
+          "server": "github",
+          "tool": "create_issue"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "create_issue",
+        "unrecognized": [
+          "title"
+        ]
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "title": "x"
+        },
+        "tool": "mcp__github__create_issue"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "other",
+        "escapes": [],
+        "facets": {
+          "tool": "CronCreate"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "CronCreate",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "cron": "* * * * *",
+          "prompt": "x"
+        },
+        "tool": "CronCreate"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "read",
+        "escapes": [],
+        "facets": {
+          "paths": [
+            "src/a.rs"
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src/a.rs",
+        "unrecognized": [
+          "path"
+        ]
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "file_path": "src/a.rs",
+          "path": "../x"
+        },
+        "tool": "Read"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "write",
+        "escapes": [
+          "path"
+        ],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": "x",
+              "diff": null,
+              "edits": [],
+              "path": "src/a.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src/a.rs",
+        "unrecognized": [
+          "path"
+        ]
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "content": "x",
+          "file_path": "src/a.rs",
+          "path": "../x"
+        },
+        "tool": "Write"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "run_command",
+        "escapes": [],
+        "facets": {
+          "command": "ls",
+          "shell": "bash"
+        },
+        "label": null,
+        "malformed": [
+          "timeout_ms"
+        ],
+        "target": "ls",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "command": "ls",
+          "timeout": "soon"
+        },
+        "tool": "Bash"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "other",
+        "escapes": [],
+        "facets": {
+          "tool": "Frobnicate"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "Frobnicate",
+        "unrecognized": [
+          "x"
+        ]
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "x": 1
+        },
+        "tool": "Frobnicate"
+      },
+      "map": "claude-code@c91593d6290a",
+      "runtime": "claude-code"
+    },
+    {
+      "action": {
+        "class": "edit",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": null,
+              "edits": [
+                {
+                  "all": false,
+                  "new": "b",
+                  "old": "a"
+                },
+                {
+                  "all": false,
+                  "new": "d",
+                  "old": "c"
+                }
+              ],
+              "path": "src/a.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src/a.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "edits": [
+            {
+              "newText": "b",
+              "oldText": "a"
+            },
+            {
+              "newText": "d",
+              "oldText": "c"
+            }
+          ],
+          "path": "src/a.rs"
+        },
+        "tool": "edit"
+      },
+      "map": "pi@c41f7bbb90b9",
+      "runtime": "pi"
+    },
+    {
+      "action": {
+        "class": "search",
+        "escapes": [],
+        "facets": {
+          "name_pattern": "*.rs",
+          "root": "src"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "limit": 10,
+          "path": "src",
+          "pattern": "*.rs"
+        },
+        "tool": "find"
+      },
+      "map": "pi@c41f7bbb90b9",
+      "runtime": "pi"
+    },
+    {
+      "action": {
+        "class": "list",
+        "escapes": [],
+        "facets": {
+          "paths": [
+            "src"
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "src",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "path": "src"
+        },
+        "tool": "ls"
+      },
+      "map": "pi@c41f7bbb90b9",
+      "runtime": "pi"
+    },
+    {
+      "action": {
+        "class": "app_tool",
+        "escapes": [],
+        "facets": {
+          "id": "view_changes"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "view_changes",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {},
+        "tool": "ade_view_changes"
+      },
+      "map": "pi@c41f7bbb90b9",
+      "runtime": "pi"
+    },
+    {
+      "action": {
+        "class": "write",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": "x",
+              "diff": null,
+              "edits": [],
+              "path": "C:\\w\\a.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "C:\\w\\a.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "fs/write_text_file",
+        "hints": null,
+        "input": {
+          "content": "x",
+          "path": "C:\\w\\a.rs",
+          "sessionId": "s"
+        },
+        "tool": ""
+      },
+      "map": "acp@640f59e53db9",
+      "runtime": "opencode"
+    },
+    {
+      "action": {
+        "class": "edit",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": null,
+              "edits": [],
+              "path": "C:\\w\\a.rs",
+              "to": null
+            },
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": null,
+              "edits": [],
+              "path": "C:\\w\\b.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "C:\\w\\a.rs (+1)",
+        "unrecognized": [
+          "filePath"
+        ]
+      },
+      "call": {
+        "channel": "tool",
+        "hints": {
+          "kind": "edit",
+          "locations": [
+            {
+              "path": "C:\\w\\a.rs"
+            },
+            {
+              "path": "C:\\w\\b.rs"
+            }
+          ],
+          "title": "Edit two files"
+        },
+        "input": {
+          "filePath": "a.rs"
+        },
+        "tool": "edit"
+      },
+      "map": "acp@640f59e53db9",
+      "runtime": "opencode"
+    },
+    {
+      "action": {
+        "class": "write",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "move",
+              "content": null,
+              "diff": null,
+              "edits": [],
+              "path": "C:\\w\\a.rs",
+              "to": "C:\\w\\c.rs"
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "C:\\w\\a.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": {
+          "kind": "move",
+          "locations": [
+            {
+              "path": "C:\\w\\a.rs"
+            },
+            {
+              "path": "C:\\w\\c.rs"
+            }
+          ]
+        },
+        "input": {},
+        "tool": "mv"
+      },
+      "map": "acp@640f59e53db9",
+      "runtime": "opencode"
+    },
+    {
+      "action": {
+        "class": "write",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "delete",
+              "content": null,
+              "diff": null,
+              "edits": [],
+              "path": "C:\\w\\old.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "C:\\w\\old.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": {
+          "kind": "delete",
+          "locations": [
+            {
+              "path": "C:\\w\\old.rs"
+            }
+          ]
+        },
+        "input": {},
+        "tool": "rm"
+      },
+      "map": "acp@640f59e53db9",
+      "runtime": "opencode"
+    },
+    {
+      "action": {
+        "class": "edit",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": null,
+              "edits": [
+                {
+                  "all": false,
+                  "new": "b",
+                  "old": "a"
+                }
+              ],
+              "path": "C:\\w\\a.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "C:\\w\\a.rs",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": {
+          "kind": "edit",
+          "locations": [
+            {
+              "path": "C:\\w\\a.rs"
+            }
+          ],
+          "title": "a.rs"
+        },
+        "input": {
+          "newString": "b",
+          "oldString": "a",
+          "path": "C:\\w\\a.rs"
+        },
+        "tool": "edit"
+      },
+      "map": "acp-opencode@17ea9890255c",
+      "runtime": "opencode"
+    },
+    {
+      "action": {
+        "class": "run_command",
+        "escapes": [
+          "workdir"
+        ],
+        "facets": {
+          "command": "npm test",
+          "shell": "powershell"
+        },
+        "label": null,
+        "malformed": [],
+        "target": "npm test",
+        "unrecognized": [
+          "workdir"
+        ]
+      },
+      "call": {
+        "channel": "tool",
+        "hints": {
+          "kind": "execute",
+          "title": "npm test"
+        },
+        "input": {
+          "command": "npm test",
+          "workdir": "C:\\other"
+        },
+        "tool": "shell"
+      },
+      "map": "acp-opencode@17ea9890255c",
+      "runtime": "opencode"
+    },
+    {
+      "action": {
+        "class": "edit",
+        "escapes": [],
+        "facets": {
+          "targets": [
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": "--- a/x.rs\n+++ b/x.rs\n@@ -1 +1 @@\n-a\n+b\n",
+              "edits": [],
+              "path": "x.rs",
+              "to": null
+            },
+            {
+              "cell": null,
+              "change": "replace",
+              "content": null,
+              "diff": "--- a/y.rs\n+++ b/y.rs\n",
+              "edits": [],
+              "path": "y.rs",
+              "to": null
+            }
+          ]
+        },
+        "label": null,
+        "malformed": [],
+        "target": "x.rs (+1)",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": {
+          "changes": [
+            {
+              "diff": "--- a/x.rs\n+++ b/x.rs\n@@ -1 +1 @@\n-a\n+b\n",
+              "path": "x.rs"
+            },
+            {
+              "diff": "--- a/y.rs\n+++ b/y.rs\n",
+              "path": "y.rs"
+            }
+          ]
+        },
+        "input": {
+          "diff": "--- a/x\n+++ b/x\n"
+        },
+        "tool": "apply_diff"
+      },
+      "map": "acme-agent@5ac698f24508",
+      "runtime": "acme"
+    },
+    {
+      "action": {
+        "class": "other",
+        "escapes": [],
+        "facets": {},
+        "label": {
+          "data": {
+            "en": "Deploy a preview",
+            "zh-CN": "部署预览环境"
+          }
+        },
+        "malformed": [],
+        "target": "",
+        "unrecognized": []
+      },
+      "call": {
+        "channel": "tool",
+        "hints": null,
+        "input": {
+          "branch": "main",
+          "env": "preview"
+        },
+        "tool": "deploy"
+      },
+      "map": "acme-agent@5ac698f24508",
+      "runtime": "acme"
+    }
+  ],
+  "maps": {
+    "acme-agent": "acme-agent@5ac698f24508",
+    "acp": "acp@640f59e53db9",
+    "acp-opencode": "acp-opencode@17ea9890255c",
+    "claude-code": "claude-code@c91593d6290a",
+    "pi": "pi@c41f7bbb90b9"
+  }
+}

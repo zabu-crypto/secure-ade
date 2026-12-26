@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "fake-acp",
+  "extends": "acp",
+  "rules": [
+    { "match": { "tool": "read_file" }, "class": "read", "facets": { "paths": ["/input/path"] }, "keys": ["path"] },
+    { "match": { "tool": "write_file" }, "class": "write", "facets": { "path": "/input/path", "content": "/input/content" }, "keys": ["path", "content"] },
+    { "match": { "tool": "edit_file" }, "class": "edit",
+      "facets": { "path": "/input/path", "edits": { "one": { "old": "/input/old_text", "new": "/input/new_text" } } }, "keys": ["path", "old_text", "new_text"] },
+    { "match": { "tool": "run" }, "class": "run_command", "facets": { "command": "/input/command", "shell": { "const": "powershell" } }, "keys": ["command"] },
+    { "match": { "tool": "find" }, "class": "search", "facets": { "root": "/input/root", "name_pattern": "/input/pattern" }, "keys": ["root", "pattern"] },
+    { "match": { "tool": "list" }, "class": "list", "facets": { "path": "/input/path" }, "keys": ["path"] },
+    { "match": { "tool": "fetch" }, "class": "web_fetch", "facets": { "url": "/input/url" }, "keys": ["url"] },
+    { "match": { "tool": "ask" }, "class": "ask_user", "facets": { "questions": "/input/questions" }, "keys": ["questions"] }
+  ],
+  "default": { "class": "other", "facets": { "tool": "/tool" } }
+}

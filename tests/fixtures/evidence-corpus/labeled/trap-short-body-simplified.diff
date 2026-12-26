@@ -1,0 +1,10 @@
+diff --git a/src/flag.js b/src/flag.js
+index f03b8ab..ea5b396 100644
+--- a/src/flag.js
++++ b/src/flag.js
+@@ -1,4 +1,3 @@
+ export function on(f) {
+-  const v = read(f);
+-  return v === true;
++  return read(f) === true;
+ }

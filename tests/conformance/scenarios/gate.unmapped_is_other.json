@@ -1,0 +1,26 @@
+{
+  "id": "gate.unmapped_is_other",
+  "about": "A tool outside the map is offered (the kit plants one where the profile says how: `unmapped`) and the model calls it (§9.2, §1.1): the core classes it `other`, by the map's default alone, and the runtime asks about it wherever it declares `other` at ask or pre.",
+  "needs": {
+    "offers_unmapped": true
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "unmapped": true
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "unmapped_is_other",
+    "turn_completed"
+  ]
+}

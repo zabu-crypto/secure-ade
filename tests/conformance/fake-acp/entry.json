@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "fake-acp",
+  "name": { "zh-CN": "套件的脚本 ACP agent", "en": "The kit's scripted ACP agent" },
+  "glyph": { "text": "K", "hue": 300 },
+  "protocol": "acp",
+  "agent": {
+    "detect": [ { "npm_bin": { "package": "secure-ade-kit-fake-acp", "bin": "fake-acp" }, "runner": "node", "source": "npm" } ],
+    "runners": { "node": [ { "app": "node" } ] },
+    "version": { "from": "package_json", "scheme": "semver" },
+    "compat": { "acp_protocol": 1, "range": ">=1.0.0, <2.0.0", "tested": [], "newer": "probe" },
+    "launch": { "args": [], "env": {} },
+    "ask_all": { "args": [], "env": {} },
+    "docs": "https://agentclientprotocol.com/"
+  },
+  "auth": {
+    "modes": ["gateway", "own_login"], "prefer": ["gateway", "own_login"],
+    "gateway": { "formats": ["anthropic"], "side_hosts": [] }, "own_login": { "hosts": {} }
+  },
+  "isolation": {
+    "gateway": { "loads": [], "skips": ["sign_in", "settings", "context_files", "hooks", "mcp", "skills"] },
+    "own_login": { "loads": ["sign_in", "settings", "context_files", "skills"], "skips": ["hooks", "mcp"] }
+  },
+  "capabilities": {
+    "gate": {
+      "phases": ["pre", "ask"], "pre_can_wait": true,
+      "coverage": { "*": "off", "read": "pre", "write": "pre", "edit": "ask", "run_command": "ask", "search": "ask", "list": "ask", "web_fetch": "ask", "ask_user": "ask", "app_tool": "ask", "other": "ask" },
+      "switch_off": ["write", "edit", "run_command", "web_fetch"], "contain": ["search"]
+    },
+    "settle": { "kind": "none" },
+    "batch_context": "none",
+    "compaction_context": "none",
+    "questions": ["elicitation", "app_tool"],
+    "sub_agents": { "supported": false, "identity": false },
+    "background": { "supported": false, "stoppable": false, "kinds": [] },
+    "workflows": { "supported": false, "skills": [] },
+    "effort": { "levels": ["low", "medium", "high", "xhigh", "max"], "per_model": false, "source": "session" },
+    "thinking": { "adaptive": true, "off": false, "coupled": false },
+    "fast": { "supported": false },
+    "interrupt": "cancel",
+    "busy_message": "queue",
+    "model_switch": "next_request",
+    "context": { "report": true, "compaction": "none" },
+    "usage": { "per_response": true, "totals": true, "cost": "estimate", "final_marked": true, "quota": false },
+    "limits": [],
+    "app_tools": { "via": "mcp_relay", "name": "ade_{id}", "max_call_s": null },
+    "system_append": "native",
+    "streaming_text": true,
+    "plan_updates": "none",
+    "slash_commands": false,
+    "write_requires_read": false,
+    "turn_end": { "instead": { "limit_context": "error" }, "retries": "none" }
+  },
+  "tools": "fake-acp",
+  "models": {
+    "gateway": { "option": { "category": "model" }, "value": "{model}" },
+    "own_login": { "source": "probe", "option": { "category": "model" } }
+  },
+  "controls": {
+    "effort": { "option": { "category": "thought_level" }, "values": { "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max", "default": "default" } }
+  },
+  "config": {
+    "env": "FAKE_ACP_CONFIG",
+    "ask_all": { "rules": [ { "tool": "*", "effect": "ask" } ] },
+    "modes": {
+      "gateway": { "key_env": "FAKE_ACP_KEY", "config": { "provider": { "base_url": "{gateway}", "key_env": "FAKE_ACP_KEY" }, "model": "{model}", "models": ["{model}"], "load": [] } },
+      "own_login": { "config": { "load": ["context_files", "skills"] } }
+    },
+    "off": {
+      "write": { "rules": [ { "tool": "write_file", "effect": "deny" } ] },
+      "edit": { "rules": [ { "tool": "edit_file", "effect": "deny" } ] },
+      "run_command": { "rules": [ { "tool": "run", "effect": "deny" } ] },
+      "web_fetch": { "rules": [ { "tool": "fetch", "effect": "deny" } ] }
+    },
+    "contain": { "search": { "rules": [ { "tool": "find", "effect": "refuse" } ] } }
+  },
+  "protected_paths": [],
+  "scratch_paths": [],
+  "env_pass": ["FAKE_ACP_HOME"]
+}

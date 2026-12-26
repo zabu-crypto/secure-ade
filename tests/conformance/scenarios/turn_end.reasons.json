@@ -1,0 +1,23 @@
+{
+  "id": "turn_end.reasons",
+  "about": "How a turn ends (§9.2, §3.5's reasons, §5's mappings): one session per ending, each a run of its own whose every model request gets the ending's answer (the fake's `repeat`: a runtime that recovers, retries or compacts asks again and gets it again). An answer ending end_turn, one ending max_tokens, a refusal, a 429 and then 5xx past the runtime's retries, a context-window error and a 401, each in Anthropic's form (every runtime of the kit speaks it to the fake). The scripted failures carry `retry-after: 0`, so a runtime that waits as the service asks retries at once. Passes when each session's first turn ends with the ending's reason, or with the one the runtime's declared capabilities say it reports instead (`turn_end.instead`), and the retries reached the core as `retry` events before the error, where the runtime reports them (`turn_end.retries`).",
+  "needs": {},
+  "endings": [
+    { "id": "end_turn", "reason": "completed", "steps": [ { "text": "KIT-END-TURN" } ] },
+    { "id": "max_tokens", "reason": "limit_tokens", "steps": [ { "text": "KIT-CUT-OFF", "end": "max_tokens" } ] },
+    { "id": "refusal", "reason": "refused", "steps": [ { "end": "refusal" } ] },
+    {
+      "id": "retries", "reason": "error", "retried": true,
+      "steps": [ { "fail": [ { "status": 429, "headers": { "retry-after": "0" } }, { "status": 500, "headers": { "retry-after": "0" } } ] } ]
+    },
+    {
+      "id": "context", "reason": "limit_context",
+      "steps": [ { "fail": [ { "status": 400, "message": "prompt is too long: 213462 tokens > 200000 maximum" } ] } ]
+    },
+    { "id": "auth", "reason": "auth", "steps": [ { "fail": [ { "status": 401, "message": "invalid x-api-key" } ] } ] }
+  ],
+  "expect": [
+    "reasons_reported",
+    "retries_before_error"
+  ]
+}

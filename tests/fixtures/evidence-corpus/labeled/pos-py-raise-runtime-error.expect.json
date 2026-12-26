@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/report.py",
+  "line": 2,
+  "rule": "stub.not_implemented"
+ }
+]

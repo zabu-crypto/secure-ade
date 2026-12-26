@@ -1,0 +1,8 @@
+diff --git a/src/seed.ts b/src/seed.ts
+new file mode 100644
+index 0000000..d4cf51a
+--- /dev/null
++++ b/src/seed.ts
+@@ -0,0 +1,2 @@
++import { faker } from '@faker-js/faker';
++export const name = () => faker.person.fullName();

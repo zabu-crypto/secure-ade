@@ -1,0 +1,7 @@
+diff --git a/src/view.ts b/src/view.ts
+index cc798ff..2f4004e 100644
+--- a/src/view.ts
++++ b/src/view.ts
+@@ -1 +1,2 @@
+ export const a = 1;
++// 其余代码不变

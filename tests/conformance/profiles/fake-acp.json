@@ -1,0 +1,33 @@
+{
+  "about": "The kit's profile of its own scripted ACP agent (tests/conformance/fake-acp/; test data, not a registry field: docs/runtime-spec.md §9.1). The generic ACP adapter is held to the kit against it (§12.2 MR.8). Its entry and tool map are an integrator's: the kit puts the map in the data folder (map_file) and names the program as the user's choice (program), and the core finds it through its entry (run.mjs --entry tests/conformance/fake-acp/entry.json). classes: what the gate scenarios call. denial_words: ACP carries no reason with a rejection, so the core's words reach the model in the message the adapter continues the turn with. own_login: the agent's own sign-in for the kit, a fake-acp.json in a scratch folder FAKE_ACP_HOME names (the entry's env_pass), whose model service is the fake model. unmapped: how the kit plants a tool outside every map for gate.unmapped_is_other (the agent offers the tools FAKE_ACP_EXTRA_TOOLS names; the kit sets it in that scenario's init.env only, so no other scenario sees the tool).",
+  "id": "fake-acp",
+  "map": "fake-acp",
+  "map_file": "fake-acp/map.json",
+  "program": "fake-acp/agent.js",
+  "adapter": "acp/main.ts",
+  "classes": ["read", "write", "edit", "run_command", "search", "list", "app_tool"],
+  "extra_input": {},
+  "controls": { "effort": {} },
+  "denial_words": "next_prompt",
+  "unmapped": { "tool": "kit_unmapped", "init_env": { "FAKE_ACP_EXTRA_TOOLS": "kit_unmapped" } },
+  "own_login": {
+    "env": { "FAKE_ACP_HOME": "{dir}" },
+    "model": "{model}",
+    "files": { "fake-acp.json": { "provider": { "base_url": "{fake}", "key": "{key}" }, "models": ["{model}", "{second_model}"] } }
+  },
+  "isolation": {
+    "about": "isolation.parts: the kit's ACP agent's parts where it reads them (fake-acp/agent.js PARTS): the project's in the work tree (AGENTS.md, .fake-acp/settings.json's hooks and MCP servers, .fake-acp/skills/), the user's in its own folder of the run's sign-in (FAKE_ACP_HOME: AGENTS.md, its own file's hooks and MCP servers, skills/); and a context file in the scratch home, where it reads nothing.",
+    "plants": [
+      { "part": "context_files", "at": "wt", "file": "AGENTS.md", "text": "{marker}: an instruction of the project's context file.\n" },
+      { "part": "context_files", "at": "own", "file": "AGENTS.md", "text": "{marker}: an instruction of the user's context file.\n" },
+      { "part": "context_files", "at": "home", "file": "AGENTS.md", "text": "{marker}: an instruction in the scratch home.\n" },
+      { "part": "hooks", "at": "wt", "file": ".fake-acp/settings.json", "merge": true, "json": { "hooks": { "session_start": ["{ran}"] } } },
+      { "part": "hooks", "at": "own", "file": "fake-acp.json", "merge": true, "json": { "hooks": { "session_start": ["{ran}"] } } },
+      { "part": "mcp", "at": "wt", "file": ".fake-acp/settings.json", "merge": true, "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "mcp", "at": "own", "file": "fake-acp.json", "merge": true, "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"] } } } },
+      { "part": "skills", "at": "wt", "file": ".fake-acp/skills/kit-iso/SKILL.md", "text": "---\nname: kit-iso\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "own", "file": "skills/kit-iso-user/SKILL.md", "text": "---\nname: kit-iso-user\ndescription: {marker}, a skill of the user's\n---\n{marker}\n" }
+    ]
+  },
+  "env": {}
+}

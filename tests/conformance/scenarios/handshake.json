@@ -1,0 +1,16 @@
+{
+  "id": "handshake",
+  "about": "init, then wait: ready within PROBE_WAIT, protocol major 2, the reported capabilities within the declared ones (§9.2).",
+  "needs": {},
+  "mode": "task",
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "expect": [
+    "ready_in_time",
+    "major_2",
+    "caps_within_declared"
+  ]
+}

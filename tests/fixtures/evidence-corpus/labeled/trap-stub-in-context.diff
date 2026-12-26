@@ -1,0 +1,11 @@
+diff --git a/src/legacy.ts b/src/legacy.ts
+index aa99f7d..99815f5 100644
+--- a/src/legacy.ts
++++ b/src/legacy.ts
+@@ -3,5 +3,5 @@ export function old() {
+ }
+ 
+ export function next() {
+-  return 1;
++  return 2;
+ }

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "codex",
+  "name_key": "runtime.codex.name",
+  "glyph": { "text": "X", "hue": 30 },
+  "protocol": "acp",
+  "agent": {
+    "detect": [ { "npm_bin": { "package": "@agentclientprotocol/codex-acp", "bin": "codex-acp" }, "runner": "node", "source": "npm" } ],
+    "runners": { "node": [ { "on_path": "node", "min": "20.0.0" }, { "app": "node" } ] },
+    "version": { "from": "package_json", "scheme": "semver" },
+    "compat": { "acp_protocol": 1, "range": ">=0.0.0", "tested": [], "newer": "probe" },
+    "launch": { "args": [], "env": {} },
+    "ask_all": { "args": [], "env": { "INITIAL_AGENT_MODE": "read-only" } },
+    "install": [
+      { "id": "npm", "shell": "cmd", "command": "npm install -g @agentclientprotocol/codex-acp", "docs": "https://github.com/agentclientprotocol/codex-acp", "publisher": "@agentclientprotocol", "needs": ["node>=20"], "interactive": false }
+    ],
+    "update": [ { "source": "npm", "shell": "cmd", "command": "npm install -g @agentclientprotocol/codex-acp@latest" } ],
+    "docs": "https://github.com/agentclientprotocol/codex-acp"
+  },
+  "auth": { "modes": ["own_login"], "prefer": ["own_login"], "own_login": { "hosts": { "*": ["api.openai.com", "chatgpt.com", "auth.openai.com"] } } },
+  "isolation": { "own_login": { "loads": ["sign_in", "settings", "mcp", "context_files"], "skips": [] } },
+  "capabilities": {
+    "gate": { "phases": ["pre", "ask"], "pre_can_wait": true, "coverage": { "*": "observe" }, "switch_off": [], "contain": [] },
+    "settle": { "kind": "none" },
+    "batch_context": "none",
+    "compaction_context": "none",
+    "questions": ["elicitation", "app_tool"],
+    "sub_agents": { "supported": false, "identity": false },
+    "background": { "supported": false, "stoppable": false, "kinds": [] },
+    "workflows": { "supported": false, "skills": [] },
+    "interrupt": "cancel",
+    "busy_message": "queue",
+    "model_switch": "next_turn",
+    "context": { "report": true, "compaction": "observe" },
+    "usage": { "per_response": false, "totals": true, "cost": "estimate", "final_marked": true, "quota": false },
+    "limits": [],
+    "app_tools": { "via": "mcp_relay", "name": "{id}", "max_call_s": null },
+    "system_append": "native",
+    "streaming_text": true,
+    "plan_updates": "event",
+    "slash_commands": true,
+    "write_requires_read": false,
+    "turn_end": { "instead": { "limit_context": "error" }, "retries": "none" }
+  },
+  "tools": "acp",
+  "models": { "own_login": { "source": "probe", "option": { "category": "model" } } },
+  "controls": {},
+  "protected_paths": [],
+  "scratch_paths": []
+}

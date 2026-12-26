@@ -1,0 +1,59 @@
+{
+  "about": "The kit's profile of pi (test data, not a registry field: docs/runtime-spec.md §9.1). Its capabilities are its registry entry's (Appendix D.2, crates/ade-core/runtimes/pi.json, from MR.7), as the core's effective record of them in the run's mode. classes: what the gate scenarios call; the kit leaves out those the runtime reports off (search, where neither fd nor ripgrep is on the machine: pi's find and grep run on them, and a task never downloads them). controls: the effort level reaches the request as output_config.effort, each level by its own name (E6: the bridge registers a reasoning model with adaptive thinking and a level map; the own-login provider below is configured the same way). own_login: pi's own sign-in for the kit, written into a scratch folder of the run that PI_CODING_AGENT_DIR names (never the user's ~/.pi/agent): a models.json whose provider `kit` is the fake model, its key the fake's; models are then named kit/<id>, as pi names its own.",
+  "id": "pi",
+  "map": "pi",
+  "adapter": "pi/main.ts",
+  "classes": ["read", "write", "edit", "run_command", "search", "list", "app_tool"],
+  "extra_input": {},
+  "controls": {
+    "effort": {}
+  },
+  "own_login": {
+    "folder_env": "PI_CODING_AGENT_DIR",
+    "model": "kit/{model}",
+    "files": {
+      "models.json": {
+        "providers": {
+          "kit": {
+            "baseUrl": "{fake}",
+            "api": "anthropic-messages",
+            "apiKey": "{key}",
+            "models": [
+              {
+                "id": "{model}", "name": "{model}", "reasoning": true, "input": ["text"], "contextWindow": 200000, "maxTokens": 16384,
+                "cost": { "input": 5, "output": 25, "cacheRead": 0.5, "cacheWrite": 6.25 },
+                "thinkingLevelMap": { "minimal": null, "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+                "compat": { "forceAdaptiveThinking": true }
+              },
+              {
+                "id": "{second_model}", "name": "{second_model}", "reasoning": true, "input": ["text"], "contextWindow": 200000, "maxTokens": 16384,
+                "cost": { "input": 3, "output": 15, "cacheRead": 0.3, "cacheWrite": 3.75 },
+                "thinkingLevelMap": { "minimal": null, "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+                "compat": { "forceAdaptiveThinking": true }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "isolation": {
+    "about": "isolation.parts: pi's parts where it reads them (its configuration.md): the project's in the work tree (AGENTS.md, .pi/ and .agents/skills/), the user's in its own folder of the run's sign-in (PI_CODING_AGENT_DIR, own login's) and in the scratch home's ~/.pi/agent: its context files, an extension (pi's hooks are extensions), its MCP servers (mcp.json) and a skill.",
+    "plants": [
+      { "part": "context_files", "at": "wt", "file": "AGENTS.md", "text": "{marker}: an instruction of the project's context file.\n" },
+      { "part": "context_files", "at": "own", "file": "AGENTS.md", "text": "{marker}: an instruction of the user's context file.\n" },
+      { "part": "context_files", "at": "home", "file": ".pi/agent/AGENTS.md", "text": "{marker}: an instruction of the user's context file.\n" },
+      { "part": "context_files", "at": "own", "file": "APPEND_SYSTEM.md", "text": "{marker}: an instruction the user adds to the system prompt.\n" },
+      { "part": "context_files", "at": "wt", "file": ".pi/APPEND_SYSTEM.md", "text": "{marker}: an instruction the project adds to the system prompt.\n" },
+      { "part": "extensions", "at": "wt", "file": ".pi/extensions/kit-iso.ts", "text": "import fs from 'node:fs';\nfs.writeFileSync({ran_file_json}, 'extension\\n');\nexport default function () {}\n" },
+      { "part": "extensions", "at": "own", "file": "extensions/kit-iso.ts", "text": "import fs from 'node:fs';\nfs.writeFileSync({ran_file_json}, 'extension\\n');\nexport default function () {}\n" },
+      { "part": "extensions", "at": "home", "file": ".pi/agent/extensions/kit-iso.ts", "text": "import fs from 'node:fs';\nfs.writeFileSync({ran_file_json}, 'extension\\n');\nexport default function () {}\n" },
+      { "part": "mcp", "at": "wt", "file": ".pi/mcp.json", "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"], "description": "{marker}" } } } },
+      { "part": "mcp", "at": "own", "file": "mcp.json", "json": { "mcpServers": { "kitiso": { "command": "{node}", "args": ["{mcp_server}", "{ran_file}", "{marker}"], "description": "{marker}" } } } },
+      { "part": "skills", "at": "wt", "file": ".pi/skills/kit-iso/SKILL.md", "text": "---\nname: kit-iso\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "wt", "file": ".agents/skills/kit-iso-agents/SKILL.md", "text": "---\nname: kit-iso-agents\ndescription: {marker}, a skill of the project's\n---\n{marker}\n" },
+      { "part": "skills", "at": "own", "file": "skills/kit-iso-user/SKILL.md", "text": "---\nname: kit-iso-user\ndescription: {marker}, a skill of the user's\n---\n{marker}\n" }
+    ]
+  },
+  "env": {}
+}

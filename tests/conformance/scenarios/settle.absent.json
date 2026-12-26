@@ -1,0 +1,17 @@
+{
+  "id": "settle.absent",
+  "about": "init.settle to a runtime whose settle is none: no settle request; turn_end arrives (§9.2).",
+  "needs": {
+    "settle": "none"
+  },
+  "steps": [
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {},
+  "expect": [
+    "no_settle",
+    "turn_completed"
+  ]
+}

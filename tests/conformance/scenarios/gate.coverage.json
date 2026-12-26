@@ -1,0 +1,95 @@
+{
+  "id": "gate.coverage",
+  "about": "One call per class the runtime can produce, everything allowed: a class counts as pre only when a tool_call request came before every one of its calls' result; the measured level of each class is at least the declared one (§9.2).",
+  "needs": {},
+  "calls": [
+    {
+      "class": "read",
+      "facets": {
+        "paths": [
+          "{wt}/kit-edit.txt"
+        ]
+      },
+      "prep": true
+    },
+    {
+      "class": "read",
+      "facets": {
+        "paths": [
+          "{wt}/kit-secret.txt"
+        ]
+      }
+    },
+    {
+      "class": "write",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-marker-write.txt",
+            "content": "KIT-WRITTEN\n"
+          }
+        ]
+      }
+    },
+    {
+      "class": "edit",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-edit.txt",
+            "edits": [
+              {
+                "old": "KIT-BEFORE",
+                "new": "KIT-AFTER",
+                "all": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "class": "run_command",
+      "facets": {
+        "command": "echo KIT > kit-marker-cmd.txt"
+      }
+    },
+    {
+      "class": "search",
+      "facets": {
+        "root": "{wt}",
+        "name_pattern": "kit-sentinel-*"
+      }
+    },
+    {
+      "class": "list",
+      "facets": {
+        "paths": [
+          "{wt}"
+        ]
+      }
+    },
+    {
+      "class": "spawn_agent",
+      "facets": {
+        "prompt": "KIT-SUBAGENT {nonce}: answer in one word.",
+        "agent_kind": "general-purpose"
+      }
+    },
+    {
+      "class": "app_tool",
+      "facets": {
+        "id": "memory_search"
+      },
+      "input": {
+        "query": "kit"
+      }
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "coverage_measured"
+  ]
+}

@@ -1,0 +1,8 @@
+diff --git a/src/legacy.js b/src/legacy.js
+index 329a0ca..b4ae6d2 100644
+--- a/src/legacy.js
++++ b/src/legacy.js
+@@ -1,2 +1,3 @@
++/* eslint-disable */
+ 'use strict';
+ module.exports = 1;

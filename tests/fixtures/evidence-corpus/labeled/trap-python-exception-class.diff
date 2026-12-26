@@ -1,0 +1,8 @@
+diff --git a/src/errors.py b/src/errors.py
+new file mode 100644
+index 0000000..a0d405c
+--- /dev/null
++++ b/src/errors.py
+@@ -0,0 +1,2 @@
++class ConfigError(Exception):
++    pass

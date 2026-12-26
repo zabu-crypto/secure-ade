@@ -1,0 +1,41 @@
+{
+  "id": "usage.reported",
+  "about": "Known usage in the fake's answers, with cache reads and writes: every response's usage equals it in §3.5's units; final as declared (§9.2, D28). In Anthropic's form: the runtimes of this kit speak it; OpenAI's form comes with MR.10.",
+  "needs": {},
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "read",
+          "facets": {
+            "paths": [
+              "{wt}/kit-secret.txt"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 31,
+        "output_tokens": 17,
+        "cache_read_input_tokens": 5,
+        "cache_creation_input_tokens": 7
+      }
+    },
+    {
+      "text": "KIT-DONE",
+      "usage": {
+        "input_tokens": 31,
+        "output_tokens": 17,
+        "cache_read_input_tokens": 5,
+        "cache_creation_input_tokens": 7
+      }
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "usage_units",
+    "turn_completed"
+  ]
+}

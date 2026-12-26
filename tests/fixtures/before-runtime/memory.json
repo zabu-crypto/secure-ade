@@ -1,0 +1,39 @@
+{
+  "projects": [
+    {
+      "id": "pj-1eae5e0e",
+      "name": "headless",
+      "root": "C:\\work\\fixture\\pipe-repo",
+      "created_ms": 1797938348223,
+      "checks": [
+        {
+          "id": "unit",
+          "name": "unit",
+          "command": "node check.js",
+          "timeout_s": 120
+        },
+        {
+          "id": "touch",
+          "name": "touch",
+          "command": "node touch.js",
+          "timeout_s": 120
+        },
+        {
+          "id": "gen",
+          "name": "gen",
+          "command": "node gen.js",
+          "timeout_s": 120
+        },
+        {
+          "id": "setup",
+          "name": "setup",
+          "command": "node setup.js",
+          "timeout_s": 120
+        }
+      ],
+      "setup": "setup"
+    }
+  ],
+  "memories": [],
+  "plans": {}
+}

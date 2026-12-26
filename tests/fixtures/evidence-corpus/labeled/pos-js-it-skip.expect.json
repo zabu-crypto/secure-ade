@@ -1,0 +1,7 @@
+[
+ {
+  "path": "tests/add.test.js",
+  "line": 7,
+  "rule": "test.skip_added"
+ }
+]

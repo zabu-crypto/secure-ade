@@ -1,0 +1,7 @@
+diff --git a/src/gen.rs b/src/gen.rs
+index 82a3da1..96484ff 100644
+--- a/src/gen.rs
++++ b/src/gen.rs
+@@ -1 +1,2 @@
++#![allow(warnings)]
+ pub fn a() {}

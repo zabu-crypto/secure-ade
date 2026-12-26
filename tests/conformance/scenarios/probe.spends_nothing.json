@@ -1,0 +1,13 @@
+{
+  "id": "probe.spends_nothing",
+  "about": "probe mode: ready, and the fake model saw no request (§9.2, D25).",
+  "needs": {
+    "auth": "gateway"
+  },
+  "mode": "probe",
+  "expect": [
+    "ready_in_time",
+    "no_model_request",
+    "probe_exits"
+  ]
+}

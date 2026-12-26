@@ -1,0 +1,13 @@
+diff --git a/src/cart.ts b/src/cart.ts
+index 69fd2ed..7c882e1 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -1,7 +1,5 @@
+ export class Cart {
+   total(): number {
+-    let sum = 0;
+-    for (const line of this.lines) sum += line.price;
+-    return sum;
++    throw new Error("TODO");
+   }
+ }

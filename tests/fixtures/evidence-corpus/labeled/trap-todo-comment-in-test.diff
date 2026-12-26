@@ -1,0 +1,10 @@
+diff --git a/tests/calc.test.js b/tests/calc.test.js
+new file mode 100644
+index 0000000..cccf9db
+--- /dev/null
++++ b/tests/calc.test.js
+@@ -0,0 +1,4 @@
++test('adds', () => {
++  // TODO: cover negatives
++  expect(add(1, 2)).toBe(3);
++});

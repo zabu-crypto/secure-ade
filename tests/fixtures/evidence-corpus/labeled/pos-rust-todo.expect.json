@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/lib.rs",
+  "line": 6,
+  "rule": "stub.rust_todo"
+ }
+]

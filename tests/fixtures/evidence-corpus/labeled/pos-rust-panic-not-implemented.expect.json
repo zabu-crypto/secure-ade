@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/kind.rs",
+  "line": 4,
+  "rule": "stub.not_implemented"
+ }
+]

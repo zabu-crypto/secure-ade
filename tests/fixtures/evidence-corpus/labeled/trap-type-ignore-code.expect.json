@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/conv.py",
+  "line": 2,
+  "rule": "suppress.line"
+ }
+]

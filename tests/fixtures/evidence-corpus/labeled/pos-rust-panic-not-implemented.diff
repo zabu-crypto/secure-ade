@@ -1,0 +1,12 @@
+diff --git a/src/kind.rs b/src/kind.rs
+new file mode 100644
+index 0000000..e360db9
+--- /dev/null
++++ b/src/kind.rs
+@@ -0,0 +1,6 @@
++pub fn size(kind: &str) -> u32 {
++    match kind {
++        "a" => 1,
++        _ => panic!("not implemented: {kind}"),
++    }
++}

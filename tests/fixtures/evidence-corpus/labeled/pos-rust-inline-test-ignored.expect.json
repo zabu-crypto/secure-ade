@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/parse.rs",
+  "line": 8,
+  "rule": "test.skip_added"
+ }
+]

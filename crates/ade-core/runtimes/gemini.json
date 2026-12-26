@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "gemini",
+  "name_key": "runtime.gemini.name",
+  "glyph": { "text": "G", "hue": 220 },
+  "protocol": "acp",
+  "agent": {
+    "detect": [ { "npm_bin": { "package": "@google/gemini-cli", "bin": "gemini" }, "runner": "node", "source": "npm" } ],
+    "runners": { "node": [ { "on_path": "node", "min": "20.0.0" }, { "app": "node" } ] },
+    "version": { "args": ["--version"], "pattern": "(\\d+\\.\\d+\\.\\d+)", "scheme": "semver" },
+    "compat": { "acp_protocol": 1, "range": ">=0.0.0", "tested": [], "newer": "probe" },
+    "launch": { "args": ["--acp"], "env": {} },
+    "ask_all": { "args": [], "env": {} },
+    "install": [
+      { "id": "npm", "shell": "cmd", "command": "npm install -g @google/gemini-cli", "docs": "https://geminicli.com/docs/get-started/installation", "publisher": "Google", "needs": ["node>=20", "windows>=11 24H2"], "interactive": false }
+    ],
+    "update": [ { "source": "npm", "shell": "cmd", "command": "npm install -g @google/gemini-cli@latest" } ],
+    "docs": "https://geminicli.com/docs/cli/acp-mode/"
+  },
+  "auth": { "modes": ["own_login"], "prefer": ["own_login"], "own_login": { "hosts": { "*": ["generativelanguage.googleapis.com", "cloudcode-pa.googleapis.com", "oauth2.googleapis.com", "www.googleapis.com", "aiplatform.googleapis.com"] } } },
+  "isolation": { "own_login": { "loads": ["sign_in", "settings", "mcp", "extensions", "context_files"], "skips": [] } },
+  "capabilities": {
+    "gate": { "phases": ["pre", "ask"], "pre_can_wait": true, "coverage": { "*": "observe" }, "switch_off": [], "contain": [] },
+    "settle": { "kind": "none" },
+    "batch_context": "none",
+    "compaction_context": "none",
+    "questions": ["elicitation", "app_tool"],
+    "sub_agents": { "supported": false, "identity": false },
+    "background": { "supported": false, "stoppable": false, "kinds": [] },
+    "workflows": { "supported": false, "skills": [] },
+    "interrupt": "cancel",
+    "busy_message": "queue",
+    "model_switch": "next_turn",
+    "context": { "report": true, "compaction": "observe" },
+    "usage": { "per_response": false, "totals": true, "cost": "estimate", "final_marked": true, "quota": false },
+    "limits": [],
+    "app_tools": { "via": "mcp_relay", "name": "{id}", "max_call_s": null },
+    "system_append": "native",
+    "streaming_text": true,
+    "plan_updates": "event",
+    "slash_commands": true,
+    "write_requires_read": false,
+    "turn_end": { "instead": { "limit_context": "error" }, "retries": "none" }
+  },
+  "tools": "acp",
+  "models": { "own_login": { "source": "probe", "option": { "category": "model" } } },
+  "controls": {},
+  "protected_paths": [],
+  "scratch_paths": []
+}

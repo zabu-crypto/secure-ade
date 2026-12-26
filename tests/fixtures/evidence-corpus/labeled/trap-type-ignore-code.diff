@@ -1,0 +1,8 @@
+diff --git a/src/conv.py b/src/conv.py
+new file mode 100644
+index 0000000..93a531a
+--- /dev/null
++++ b/src/conv.py
+@@ -0,0 +1,2 @@
++def conv(x):
++    return f(x)  # type: ignore[attr-defined]

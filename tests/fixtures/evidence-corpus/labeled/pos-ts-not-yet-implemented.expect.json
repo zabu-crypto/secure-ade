@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/parse.ts",
+  "line": 10,
+  "rule": "stub.not_implemented"
+ }
+]

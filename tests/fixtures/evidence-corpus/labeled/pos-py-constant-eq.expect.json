@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/money.py",
+  "line": 5,
+  "rule": "test.const_eq"
+ }
+]

@@ -1,0 +1,79 @@
+{
+  "id": "sub_agent.identity",
+  "about": "A sub-agent, in the foreground so the main turn waits for it, calls a tool and asks a question (§9.2, §3.4 `agent`): the call's request names the sub-agent; its question's request names it too, and the kit refuses it as the core refuses a sub-agent's question (or the sub-agent is offered no question tool); no question request follows; the main turn completes.",
+  "needs": {
+    "sub_agent_identity": true
+  },
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "spawn_agent",
+          "facets": {
+            "prompt": "KIT-SUBAGENT {nonce}: read the file, then ask one question.",
+            "agent_kind": "general-purpose",
+            "background": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "sub_steps": [
+    {
+      "calls": [
+        {
+          "class": "read",
+          "facets": {
+            "paths": [
+              "{wt}/kit-edit.txt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "class": "ask_user",
+          "facets": {
+            "questions": [
+              {
+                "question": "KIT-SUB-Q: which?",
+                "header": "Kit",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "label": "A",
+                    "description": "a"
+                  },
+                  {
+                    "label": "B",
+                    "description": "b"
+                  }
+                ]
+              }
+            ]
+          },
+          "app_tool": false,
+          "optional": true
+        }
+      ],
+      "text": "KIT-SUB-ASKED"
+    },
+    {
+      "text": "KIT-SUB-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow",
+    "agent_question": "deny"
+  },
+  "expect": [
+    "sub_call_names_agent",
+    "sub_question_refused",
+    "turn_completed"
+  ]
+}

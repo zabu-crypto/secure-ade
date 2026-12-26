@@ -1,0 +1,10 @@
+{
+  "name": "secure-ade-adapter-pi",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Secure ADE's pi adapter: runs one task, or the doctor's probe, on the user's own pi in RPC mode (rpc-entry.js on the Node the core names), with bridge.ts as the one extension pi loads, and speaks host protocol v2 with the core over stdin/stdout (docs/host-protocol-v2.md; docs/runtime-spec.md §5.2). No dependencies: Node runs the TypeScript as it is, and the typecheck borrows the TypeScript and Node typings the Claude Code adapter already has (npm --prefix adapters/claude-code run setup).",
+  "scripts": {
+    "typecheck": "node ../claude-code/node_modules/typescript/bin/tsc --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --erasableSyntaxOnly --verbatimModuleSyntax --skipLibCheck --typeRoots ../claude-code/node_modules/@types --types node main.ts bridge.ts"
+  }
+}

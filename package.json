@@ -1,0 +1,30 @@
+{
+  "name": "secure-ade",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "tauri": "tauri",
+    "test": "node --test tests/ui-state.test.mjs tests/run-info.test.mjs tests/ui-forms.test.mjs tests/controls.test.mjs tests/runtimes.test.mjs tests/actions.test.mjs tests/adapter-framing.test.mjs tests/hidden.test.mjs tests/evidence.test.mjs",
+    "test:layout": "node tests/ui-layout.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  }
+}

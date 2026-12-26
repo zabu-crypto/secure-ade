@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/ring.c",
+  "line": 4,
+  "rule": "stub.elided"
+ }
+]

@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/legacy.js",
+  "line": 1,
+  "rule": "suppress.strong"
+ }
+]

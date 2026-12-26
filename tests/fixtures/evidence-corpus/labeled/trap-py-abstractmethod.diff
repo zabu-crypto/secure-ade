@@ -1,0 +1,12 @@
+diff --git a/src/shapes.py b/src/shapes.py
+new file mode 100644
+index 0000000..653f06d
+--- /dev/null
++++ b/src/shapes.py
+@@ -0,0 +1,6 @@
++from abc import ABC, abstractmethod
++
++class Shape(ABC):
++    @abstractmethod
++    def area(self):
++        raise NotImplementedError

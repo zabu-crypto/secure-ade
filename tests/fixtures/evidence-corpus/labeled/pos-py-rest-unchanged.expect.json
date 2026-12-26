@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/cli.py",
+  "line": 6,
+  "rule": "stub.elided"
+ }
+]

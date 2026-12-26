@@ -1,0 +1,11 @@
+diff --git a/src/job.py b/src/job.py
+new file mode 100644
+index 0000000..6e788ae
+--- /dev/null
++++ b/src/job.py
+@@ -0,0 +1,5 @@
++def run():
++    try:
++        step()
++    except ValueError as e:
++        log(e)

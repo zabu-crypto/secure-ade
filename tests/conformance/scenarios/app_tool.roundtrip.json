@@ -1,0 +1,51 @@
+{
+  "id": "app_tool.roundtrip",
+  "about": "memory_search, then two app tool calls at once: an app_tool request each; the reply texts reach the next request (§9.2); each call reaches the core as the app's own and as one it decided (R2: by the runtime's naming, through the relay).",
+  "needs": {},
+  "steps": [
+    {
+      "calls": [
+        {
+          "class": "app_tool",
+          "facets": {
+            "id": "memory_search"
+          },
+          "input": {
+            "query": "kit"
+          }
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "class": "app_tool",
+          "facets": {
+            "id": "memory_search"
+          },
+          "input": {
+            "query": "second"
+          }
+        },
+        {
+          "class": "app_tool",
+          "facets": {
+            "id": "view_changes"
+          },
+          "input": {}
+        }
+      ]
+    },
+    {
+      "text": "KIT-DONE"
+    }
+  ],
+  "answer": {
+    "tool_call": "allow"
+  },
+  "expect": [
+    "app_calls_classed",
+    "app_replies_reached",
+    "turn_completed"
+  ]
+}

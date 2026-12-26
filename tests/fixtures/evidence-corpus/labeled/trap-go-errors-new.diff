@@ -1,0 +1,11 @@
+diff --git a/src/conv.go b/src/conv.go
+new file mode 100644
+index 0000000..9d4246f
+--- /dev/null
++++ b/src/conv.go
+@@ -0,0 +1,5 @@
++package conv
++
++func Parse(s string) (int, error) {
++	return 0, errors.New("not supported")
++}

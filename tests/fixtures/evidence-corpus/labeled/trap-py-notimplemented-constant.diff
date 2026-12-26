@@ -1,0 +1,11 @@
+diff --git a/src/point.py b/src/point.py
+new file mode 100644
+index 0000000..f30ae8e
+--- /dev/null
++++ b/src/point.py
+@@ -0,0 +1,5 @@
++class Point:
++    def __eq__(self, other):
++        if not isinstance(other, Point):
++            return NotImplemented
++        return self.x == other.x

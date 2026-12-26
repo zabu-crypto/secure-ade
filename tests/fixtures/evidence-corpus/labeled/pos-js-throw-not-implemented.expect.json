@@ -1,0 +1,7 @@
+[
+ {
+  "path": "src/add.js",
+  "line": 2,
+  "rule": "stub.not_implemented"
+ }
+]

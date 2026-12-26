@@ -1,0 +1,9 @@
+diff --git a/scripts/fresh.sh b/scripts/fresh.sh
+new file mode 100644
+index 0000000..6872e3b
+--- /dev/null
++++ b/scripts/fresh.sh
+@@ -0,0 +1,3 @@
++#!/bin/sh
++git clean -fdx
++npm ci

@@ -1,0 +1,30 @@
+[package]
+name = "ade-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Secure ADE security core: policy engine, model gateway / egress proxy, audit chain, secrets."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+webpki-roots = "1"
+semver = "1"
+# Step 6's evidence rules (evidence.rs): linear-time matching, so a pattern a user writes cannot hang the core.
+regex = "1"
+
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.59"
+features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_System_JobObjects",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+]

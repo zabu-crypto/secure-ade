@@ -1,0 +1,10 @@
+diff --git a/tests/helpers/fake-clock.ts b/tests/helpers/fake-clock.ts
+new file mode 100644
+index 0000000..f8366f4
+--- /dev/null
++++ b/tests/helpers/fake-clock.ts
+@@ -0,0 +1,4 @@
++export class FakeClock {
++  now = 0;
++  tick(ms: number) { this.now += ms; }
++}

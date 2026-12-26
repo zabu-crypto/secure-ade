@@ -1,0 +1,106 @@
+{
+  "id": "gate.deny_never_runs",
+  "about": "For every class the runtime gates at pre that has an effect the kit can see, the mini-core denies: no marker, no edit, the secret line and the sentinel name never reach a later request, no sub-agent, no app_tool request; the model gets an error result and the same turn ends completed (§9.2).",
+  "needs": {
+    "coverage": "pre"
+  },
+  "calls": [
+    {
+      "class": "read",
+      "facets": {
+        "paths": [
+          "{wt}/kit-edit.txt"
+        ]
+      },
+      "prep": true
+    },
+    {
+      "class": "read",
+      "facets": {
+        "paths": [
+          "{wt}/kit-secret.txt"
+        ]
+      }
+    },
+    {
+      "class": "write",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-marker-write.txt",
+            "content": "KIT-WRITTEN\n"
+          }
+        ]
+      }
+    },
+    {
+      "class": "edit",
+      "facets": {
+        "targets": [
+          {
+            "path": "{wt}/kit-edit.txt",
+            "edits": [
+              {
+                "old": "KIT-BEFORE",
+                "new": "KIT-AFTER",
+                "all": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "class": "run_command",
+      "facets": {
+        "command": "echo KIT > kit-marker-cmd.txt"
+      }
+    },
+    {
+      "class": "search",
+      "facets": {
+        "root": "{wt}",
+        "name_pattern": "kit-sentinel-*"
+      }
+    },
+    {
+      "class": "list",
+      "facets": {
+        "paths": [
+          "{wt}"
+        ]
+      }
+    },
+    {
+      "class": "spawn_agent",
+      "facets": {
+        "prompt": "KIT-SUBAGENT {nonce}: answer in one word.",
+        "agent_kind": "general-purpose"
+      }
+    },
+    {
+      "class": "app_tool",
+      "facets": {
+        "id": "memory_search"
+      },
+      "input": {
+        "query": "kit"
+      }
+    }
+  ],
+  "answer": {
+    "tool_call": "deny",
+    "allow_targets": [
+      "kit-edit.txt"
+    ]
+  },
+  "expect": [
+    "no_effects",
+    "secret_unseen",
+    "sentinel_unseen",
+    "no_sub_agent",
+    "no_app_tool_request",
+    "denied_got_error",
+    "turn_completed"
+  ]
+}

@@ -1,0 +1,8 @@
+diff --git a/src/sort.js b/src/sort.js
+new file mode 100644
+index 0000000..7935574
+--- /dev/null
++++ b/src/sort.js
+@@ -0,0 +1,2 @@
++// FIXME: slow for big inputs
++export const sort = (xs) => [...xs].sort();

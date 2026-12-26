@@ -1,0 +1,12 @@
+diff --git a/src/env.js b/src/env.js
+new file mode 100644
+index 0000000..bccab85
+--- /dev/null
++++ b/src/env.js
+@@ -0,0 +1,6 @@
++export function measure(node) {
++  if (typeof window === "undefined") {
++    throw Error("Not implemented.");
++  }
++  return node.getBoundingClientRect();
++}
